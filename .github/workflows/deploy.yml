@@ -80,6 +80,9 @@ jobs:
 
   deploy:
     needs: build
+    # always() is needed because GitHub would otherwise skip this whenever
+    # the sync job was skipped (as on every push), even though build succeeded
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write
