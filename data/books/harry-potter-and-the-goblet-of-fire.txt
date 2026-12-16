@@ -1,0 +1,10 @@
+title: Harry Potter and the Goblet of Fire
+author: J.K. Rowling
+year: 2000
+series: Harry Potter
+number: 4
+cover: 12059372
+goodreads: 6
+
+== Read
+format: digital

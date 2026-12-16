@@ -1,0 +1,10 @@
+title: The Science Fiction Hall of Fame, Volume One
+subtitle: 1929–1964
+author: Robert Silverberg
+year: 1970
+isbn: 9781250303622
+cover: 6941459
+
+== Read
+format: digital
+status: reading

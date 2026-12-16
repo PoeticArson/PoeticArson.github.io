@@ -1,0 +1,7 @@
+title: Romeo and Juliet
+author: William Shakespeare
+year: 1597
+cover: 8257991
+goodreads: 18135
+
+== Read

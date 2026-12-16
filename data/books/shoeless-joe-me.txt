@@ -1,0 +1,11 @@
+title: Shoeless Joe & Me
+author: Dan Gutman
+year: 2002
+series: A Baseball Card Adventure
+number: 4
+isbn: 9780064472593
+cover: 52217
+goodreads: 92747
+
+== Read
+format: paperback

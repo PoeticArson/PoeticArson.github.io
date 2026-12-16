@@ -1,0 +1,10 @@
+title: Chasing Lincoln's Killer
+subtitle: The Search for John Wilkes Booth
+author: James L. Swanson
+year: 2009
+isbn: 9780439903547
+cover: 6374127
+goodreads: 3790380
+
+== Read
+format: hardcover

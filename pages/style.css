@@ -84,3 +84,20 @@ th[aria-sort] button.sort::after { visibility: visible; }
 th[aria-sort="ascending"] button.sort::after { content: " \25B2"; }
 .tag.spoiler { background: #f3d9a4; color: #5a3d00; }
 @media (prefers-color-scheme: dark) { .tag.spoiler { background: #6b5320; color: #f3e6c8; } }
+
+/* books: five stars, filled to the rating (half stars too) */
+:root { --star-on: #c0841a; --star-off: #ddd3c4; }
+@media (prefers-color-scheme: dark) { :root { --star-on: #e3b04b; --star-off: #45403a; } }
+.bstars { position: relative; display: inline-block; color: var(--star-off); letter-spacing: 0.05em;
+  white-space: nowrap; line-height: 1; font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
+.bstars-on { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--star-on); }
+h2 .bstars { font-size: 0.95em; }
+.subtitle { font-size: 1.15rem; color: var(--muted); margin: 0.1rem 0 0.4rem; font-style: italic; }
+img.cover { float: right; width: 8rem; margin: 1.5rem 0 1rem 1.25rem; border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+section.read { clear: both; }
+section.read > h2 { font-size: 1.1rem; }
+.entry.jnote { border-bottom-style: dashed; }
+ul.tier { list-style: none; padding: 0; }
+ul.tier li { margin: 0.35rem 0; }
+@media (max-width: 600px) { img.cover { width: 5.5rem; } }

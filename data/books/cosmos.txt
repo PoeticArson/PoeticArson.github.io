@@ -1,0 +1,9 @@
+title: Cosmos
+author: Carl Sagan
+year: 1980
+isbn: 9781531888046
+cover: 8283901
+
+== Read
+format: audio
+status: reading

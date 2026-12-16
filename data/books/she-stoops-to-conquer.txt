@@ -1,0 +1,9 @@
+title: She Stoops To Conquer
+author: Oliver Goldsmith
+year: 1773
+isbn: 9781419146985
+cover: 251839
+goodreads: 388997
+
+== Read
+format: paperback

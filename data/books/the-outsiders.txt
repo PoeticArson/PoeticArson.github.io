@@ -1,0 +1,9 @@
+title: The Outsiders
+author: S.E. Hinton
+year: 1967
+isbn: 9780140385724
+cover: 7263662
+goodreads: 7840334
+
+== Read
+format: paperback

@@ -1,0 +1,11 @@
+title: Jackie & Me
+author: Dan Gutman
+year: 1999
+series: A Baseball Card Adventure
+number: 2
+isbn: 9780380800841
+cover: 237809
+goodreads: 1000153
+
+== Read
+format: paperback

@@ -1,0 +1,11 @@
+title: Brisingr
+author: Christopher Paolini
+year: 2008
+series: The Inheritance Cycle
+number: 3
+isbn: 9780375826726
+cover: 2411585
+goodreads: 2248573
+
+== Read
+format: hardcover

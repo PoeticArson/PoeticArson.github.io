@@ -1,0 +1,9 @@
+title: When Zachary Beaver Came to Town
+author: Kimberly Willis Holt
+year: 1999
+isbn: 9780440238416
+cover: 3179643
+goodreads: 684560
+
+== Read
+format: paperback

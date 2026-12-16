@@ -1,0 +1,8 @@
+title: Night
+author: Elie Wiesel
+year: 1958
+isbn: 9780808511779
+goodreads: 1617
+
+== Read
+format: hardcover

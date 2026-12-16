@@ -2,8 +2,8 @@
 
 Personal writing site for PoeticArson, live at https://poeticarson.github.io
 (repo PoeticArson/PoeticArson.github.io, public). README.md is the owner's guide; this file holds
-the settled design decisions and working conventions. The Movies section is finished for now;
-TV, Video games, Books, and Poetry & other writing are placeholder pages in `pages/` waiting to be built.
+the settled design decisions and working conventions. Movies is finished for now and Books has its first
+build; TV, Video games, and Poetry & other writing are placeholder pages in `pages/` waiting to be built.
 
 ## How the site is made
 - `tools/build.py` (Python stdlib only, no dependencies) wipes `site/`, copies `pages/` in, then generates
@@ -42,6 +42,24 @@ Jr/II/III/Brothers.
 Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoiler-flagged reviews get a
 "contains spoilers" tag.
 
+## Books section (first build, Dec 2026)
+- Source of truth: one text file per book in `data/books/*.txt` (format in README), parsed and built by
+  `tools/books.py`, which build.py calls. A deliberate break from "data in CSV": books hold long reviews and
+  per-read journal entries, and the owner edits them by hand on GitHub mobile. Parse errors stop the build.
+- Ratings are 0-5 stars in half steps (the owner's 10-point scale), shown as five CSS-filled stars. No
+  100-point scores, no rank numbers: lists group by star tier. Current rating = most recent rated read.
+- Each read is its own block (`== Read`) holding dated mid-read journal entries plus a final review; the book
+  page shows reads newest first. Rereads are just later reads.
+- Pages: `books/titles/<file stem>`, `books/years/<year read>` (+ `earlier` for undated reads), `authors/`
+  (authors, comic writers and artists), `series/` (comic issues; volumes `collects` issues), `all.html`
+  (tiers), `list.html` (sortable). No publication-year pages.
+- No automatic sync: Goodreads RSS has 404'd for everyone since ~2026-10-28 and shelf/review pages need
+  sign-in; StoryGraph has no feed. The public shelf widget (`/review/custom_widget/80574839?shelf=read`)
+  still lists titles, whole-star ratings and review openings, if a stub-creating sync is ever wanted.
+- Initial import (2026-12-16) from StoryGraph's export (source of truth for ratings: Goodreads had rounded
+  half stars) plus 6 unrated books only on Goodreads. Years/covers from Open Library, about a dozen
+  years corrected by hand. The raw export is not committed (it holds the to-read list).
+
 ## Data and sync
 - `data/viewings.csv`: date, title, year, rewatch, stars, score, spoilers, review, letterboxd_entry,
   letterboxd_id. `data/films.csv`: title, year, director, stars, score, letterboxd, tmdb_id.
@@ -62,5 +80,5 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   the owner's real email.
 - Never display, paste or commit the TMDb key. Never handle the owner's passwords; they sign in themselves.
 - After a push, watch the Actions run and verify the change on the live site.
-- Hand-fix data errors in the CSVs (they're the source of truth); keep diffs minimal and check the row count.
+- Hand-fix data errors in the CSVs and book files (they're the source of truth); keep diffs minimal and check the row count.
 - `SITE_NAME = "My Musings"` in build.py is a placeholder the owner hasn't chosen yet.

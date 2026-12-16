@@ -1,0 +1,8 @@
+title: The Adventures of Tom Sawyer
+author: Mark Twain
+year: 1876
+cover: 12043351
+
+== Read
+format: digital
+status: reading

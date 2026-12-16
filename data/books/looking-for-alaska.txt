@@ -1,0 +1,9 @@
+title: Looking for Alaska
+author: John Green
+year: 2005
+isbn: 9781435249158
+cover: 12614602
+goodreads: 99561
+
+== Read
+format: paperback

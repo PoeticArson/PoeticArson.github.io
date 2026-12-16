@@ -1,0 +1,11 @@
+title: The Magician King
+author: Lev Grossman
+year: 2011
+series: The Magicians
+number: 2
+isbn: 9780434020805
+cover: 8572829
+goodreads: 10079321
+
+== Read
+format: paperback

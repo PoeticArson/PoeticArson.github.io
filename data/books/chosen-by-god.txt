@@ -1,0 +1,11 @@
+title: Chosen by God
+author: R.C. Sproul
+year: 1986
+isbn: 9780842313353
+cover: 638594
+goodreads: 14778
+
+== Read
+finished: 2020-01-31
+rating: 4
+format: paperback

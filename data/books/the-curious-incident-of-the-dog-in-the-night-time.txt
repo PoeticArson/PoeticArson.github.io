@@ -1,0 +1,9 @@
+title: The Curious Incident of the Dog in the Night-Time
+author: Mark Haddon
+year: 2003
+isbn: 9781400032716
+cover: 7890719
+goodreads: 1618
+
+== Read
+format: paperback

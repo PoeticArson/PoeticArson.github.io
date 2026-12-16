@@ -1,0 +1,16 @@
+title: Lonesome Dove
+author: Larry McMurtry
+year: 1985
+series: Lonesome Dove
+number: 1
+isbn: 9780671683900
+cover: 8376548
+goodreads: 256008
+
+== Read
+finished: 2023-06-07
+rating: 5
+format: paperback
+
+-- review
+It's not difficult to see why this book has garnered such praise. This is brute force storytelling and character. The prose is relatively unadorned and perfectly suited to the setting and tone. Themes play their poignant music throughout the book as characters face their own motivations and mistakes, past and present.  To echo virtually everyone who has read this, I grew to love darn near every character in this book and hate the rest, but in the best way. Augustus McCrae has made his place amongst my favorite characters on the page and I expect we will be lifelong compañeros.

@@ -1,0 +1,11 @@
+title: Harry Potter and the Sorcerer's Stone
+author: J.K. Rowling
+year: 1997
+series: Harry Potter
+number: 1
+isbn: 9780545069670
+cover: 15155833
+goodreads: 3
+
+== Read
+format: hardcover

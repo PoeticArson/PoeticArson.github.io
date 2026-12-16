@@ -1,0 +1,11 @@
+title: Holes
+author: Louis Sachar
+year: 1998
+series: Holes
+number: 1
+isbn: 9780439244190
+cover: 19797
+goodreads: 38709
+
+== Read
+format: paperback

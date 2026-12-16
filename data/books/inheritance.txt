@@ -1,0 +1,11 @@
+title: Inheritance
+author: Christopher Paolini
+year: 2011
+series: The Inheritance Cycle
+number: 4
+isbn: 9780375856112
+cover: 6973055
+goodreads: 7664041
+
+== Read
+format: hardcover

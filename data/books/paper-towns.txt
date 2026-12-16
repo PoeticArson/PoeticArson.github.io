@@ -1,0 +1,9 @@
+title: Paper Towns
+author: John Green
+year: 2008
+isbn: 9780142414934
+cover: 5731773
+goodreads: 6442769
+
+== Read
+format: paperback

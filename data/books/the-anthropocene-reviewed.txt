@@ -1,0 +1,10 @@
+title: The Anthropocene Reviewed
+subtitle: Essays on a Human-Centered Planet
+author: John Green
+year: 2021
+isbn: 9780525555223
+cover: 11426520
+
+== Read
+format: digital
+status: reading

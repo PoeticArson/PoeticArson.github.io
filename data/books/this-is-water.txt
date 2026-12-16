@@ -1,0 +1,8 @@
+title: This Is Water
+subtitle: Some Thoughts, Delivered on a Significant Occasion, about Living a Compassionate Life
+author: David Foster Wallace
+year: 2009
+cover: 6420363
+goodreads: 5986375
+
+== Read

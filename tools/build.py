@@ -3,8 +3,9 @@
 Usage:  py tools/build.py
 
 site/ is rebuilt from scratch every time, so never edit files there.
-Hand-written pages (home page, style.css, tv/, games/, books/, writing/) live
-in pages/ and are copied into site/ first; the movie pages are generated after.
+Hand-written pages (home page, style.css, tv/, games/, writing/) live in pages/
+and are copied into site/ first; the movie pages (from data/*.csv) and the book
+pages (from data/books/*.txt, see books.py) are generated after.
 """
 import calendar
 import csv
@@ -12,10 +13,14 @@ import html
 import json
 import re
 import shutil
+import sys
 import unicodedata
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # books.py sits beside this file
+import books  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -428,7 +433,7 @@ def build_movies_home(films, viewings):
     write("movies/index.html", page("../", "Movies", body))
 
 
-def build_search(films, viewings):
+def build_search(films, viewings, book_index):
     """search.html + search-index.js: every film and every review, searched in the browser."""
     def plain(text):
         return " ".join(re.sub(r"<[^>]+>", "", p) for p in review_paragraphs(text)).replace("&amp;", "&") \
@@ -440,12 +445,13 @@ def build_search(films, viewings):
                   for f in films],
         "entries": [[v["film"]["slug"], v["date"], plain(v["review"])] for v in viewings if v["review"].strip()],
         "directors": [[name, slugify(name), len(fs)] for name, fs in group_directors(films).items()],
+        **book_index,
     }
     write("search-index.js", "window.SEARCH_INDEX = " + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ";\n")
     shutil.copy(Path(__file__).parent / "search.js", SITE / "search.js")
     shutil.copy(Path(__file__).parent / "sortable.js", SITE / "sortable.js")
     body = """<h1>Search</h1>
-<p><input id="q" type="search" class="big" placeholder="A film, a director, a year…" aria-label="Search"></p>
+<p><input id="q" type="search" class="big" placeholder="A film, a book, a director, an author…" aria-label="Search"></p>
 <div id="results"></div>
 <script src="search-index.js"></script>
 <script src="search.js"></script>"""
@@ -463,13 +469,15 @@ def main():
     build_directors(films)
     build_all(films)
     build_movies_home(films, viewings)
-    build_search(films, viewings)
+    book_index, book_summary = books.build(sys.modules[__name__])
+    build_search(films, viewings, book_index)
     scored = sum(1 for f in films if f["rating"] and f["rating"].ranked)
     stars = sum(1 for f in films if f["rating"] and not f["rating"].ranked)
     print(f"Built {len(films)} film pages, {len({v['date'][:7] for v in viewings})} journal months, "
           f"{len({f['year'] for f in films})} year pages into {SITE}")
     print(f"{scored} films scored out of 100 (ranked), {stars} with stars only, "
           f"{len(films) - scored - stars} unrated.")
+    print(book_summary)
 
 
 if __name__ == "__main__":

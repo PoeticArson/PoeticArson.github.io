@@ -1,0 +1,11 @@
+title: Harry Potter and the Half-Blood Prince
+author: J.K. Rowling
+year: 2005
+series: Harry Potter
+number: 6
+isbn: 9780307283672
+cover: 10716273
+goodreads: 1
+
+== Read
+format: audio

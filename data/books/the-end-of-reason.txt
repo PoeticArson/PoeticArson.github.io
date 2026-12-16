@@ -1,0 +1,11 @@
+title: The End of Reason
+subtitle: A Response to the New Atheists
+author: Ravi Zacharias
+year: 2008
+isbn: 9780310282518
+cover: 2364840
+goodreads: 2159889
+
+== Read
+finished: 2020-01-17
+format: hardcover

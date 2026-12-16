@@ -1,0 +1,9 @@
+title: Lord of the Flies
+author: William Golding
+year: 1954
+isbn: 9780140283334
+cover: 8684447
+goodreads: 7624
+
+== Read
+format: paperback

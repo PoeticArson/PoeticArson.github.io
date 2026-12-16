@@ -1,0 +1,11 @@
+title: A Fine and Private Place
+author: Peter S. Beagle
+year: 1960
+isbn: 9780451450968
+cover: 294663
+goodreads: 76718
+
+== Read
+finished: 2022-09-24
+rating: 3
+format: paperback

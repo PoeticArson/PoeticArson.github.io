@@ -1,0 +1,11 @@
+title: I Am Number Four
+author: Pittacus Lore
+year: 2010
+series: Lorien Legacies
+number: 1
+isbn: 9780061969553
+cover: 7012039
+goodreads: 7747374
+
+== Read
+format: hardcover

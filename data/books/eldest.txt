@@ -1,0 +1,11 @@
+title: Eldest
+author: Christopher Paolini
+year: 2005
+series: The Inheritance Cycle
+number: 2
+isbn: 9780375840401
+cover: 12848701
+goodreads: 45978
+
+== Read
+format: paperback

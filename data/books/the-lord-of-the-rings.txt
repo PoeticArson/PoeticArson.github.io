@@ -1,0 +1,9 @@
+title: The Lord of the Rings
+author: J.R.R. Tolkien
+year: 1954
+isbn: 9780547951942
+cover: 14625765
+
+== Read
+format: digital
+status: reading

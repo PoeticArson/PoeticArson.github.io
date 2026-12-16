@@ -1,0 +1,11 @@
+title: Harry Potter and the Deathly Hallows
+author: J.K. Rowling
+year: 2007
+series: Harry Potter
+number: 7
+isbn: 9781526618320
+cover: 15158660
+goodreads: 136251
+
+== Read
+format: hardcover

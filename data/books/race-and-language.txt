@@ -1,0 +1,7 @@
+title: Race and Language
+author: Edward A. Freeman
+isbn: 9781523958740
+
+== Read
+format: paperback
+status: abandoned

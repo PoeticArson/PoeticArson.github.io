@@ -2,7 +2,8 @@
 
 - `data/viewings.csv`: one row per viewing (date, title, year, rewatch, stars, score out of 100, review).
 - `data/films.csv`: one row per film (title, year, director, stars, score out of 100, Letterboxd link, TMDb id).
-- `pages/`: hand-written pages. Edit these freely: home page, `style.css`, and the TV, games, books and writing sections.
+- `data/books/`: one text file per book or comic (see "Books" below).
+- `pages/`: hand-written pages. Edit these freely: home page, `style.css`, and the TV, games and writing sections.
 - `tools/`: the scripts that build the site.
 - `site/`: the finished website, rebuilt from scratch every time. Never edit it; it isn't saved to GitHub.
 
@@ -45,7 +46,7 @@ A name must be spelled the same way on every film for those films to share one d
 
 ## Search
 
-`search.html` searches film titles, directors and years, plus the text of every review, so it also finds films you mention in other films' reviews.
+`search.html` searches films, directors, books, authors and years, plus the text of every review and reading-journal entry, so it also finds films you mention in other films' reviews.
 It runs in the visitor's browser from `search-index.js`, which every build regenerates.
 
 ## Scores
@@ -53,3 +54,51 @@ It runs in the visitor's browser from `search-index.js`, which every build regen
 - A film's current score is the 100-point score from its most recent scored viewing. If no viewing has one, the film's own `score` cell is used.
 - Only 100-point scores are ranked. Films with only Letterboxd stars show their stars and are listed below every ranked film, under "Star rating only". Films with no rating at all come last.
 - To move a star-only film into the rankings, give it a score: in a new review (`{85}`), or in the film's `score` cell in `films.csv`.
+
+## Books
+
+Goodreads switched off its RSS feeds in October 2026, so books don't sync by themselves. Each book is a
+text file in `data/books/`, and the file name is the page's address (`red-harvest.txt` becomes
+`books/titles/red-harvest.html`). To add or update a book, edit its file on GitHub (the web editor or the
+GitHub mobile app work) and commit: the site rebuilds in a minute or two. If a file has a mistake, the build
+stops and GitHub emails you the file name and line number.
+
+```
+title: Red Harvest
+author: Dashiell Hammett
+year: 1929
+series: The Continental Op
+number: 1
+isbn: 9780752852614
+
+== Read
+started: 2024-04-18
+finished: 2024-09-09
+rating: 3.5
+format: digital
+
+-- 2024-05-02 · p. 80
+A journal entry written mid-read. As many of these as you like, each starting with "-- " and a date.
+
+-- review
+The final review. Every line is a paragraph.
+> A line starting with > is a quotation.
+```
+
+- **Book lines** (top of the file): `title` (required), `subtitle`, `author` (comma-separated), `year` (first
+  published), `series` and `number`, `isbn`, `cover` (an Open Library cover id), `goodreads` (the number in
+  the book's Goodreads address). Leave out anything you don't have.
+- **Comics**: `kind: issue` with `writer:` and `artist:` instead of `author:`, plus `series:` and `number:`
+  (the issue). A collected edition is `kind: volume` with `number:` (the volume) and `collects: 1-6`; the
+  series page then shows those issues as "read in Vol. 1".
+- **Reads**: each `== Read` starts one read of the book, oldest first; add a new `== Read` at the bottom for a
+  reread. Read lines: `started`, `finished` (dates as 2024-09-11), `rating` (0-5 in half stars), `format`,
+  `status: reading` (still reading) or `status: abandoned` (didn't finish), `spoilers: yes`.
+- A book's rating is the rating of its most recent rated read. Ratings are never converted to anything else.
+- Reads with no finish date are listed under "Earlier" on the year pages.
+
+Tools (each only fills in or adds, never changes what's there):
+- `py -I -X utf8 tools/import_storygraph.py export.csv`: adds books from a StoryGraph export that don't have a
+  file yet. Don't commit the export: it holds your whole to-read list.
+- `py -I -X utf8 tools/fill_from_openlibrary.py`: fills blank `year` and `cover` lines. Check the years it
+  prints; it sometimes picks a later edition's year.

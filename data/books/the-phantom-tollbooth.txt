@@ -1,0 +1,9 @@
+title: The Phantom Tollbooth
+author: Norton Juster
+year: 1961
+isbn: 9780394820378
+cover: 8578174
+goodreads: 378
+
+== Read
+format: paperback

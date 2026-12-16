@@ -71,6 +71,26 @@
     return { slug: e[0], date: e[1], text: e[2], nText: norm(e[2]) };
   });
 
+  // Books: [title, author(s), slug, stars out of 5 or "", year published, kind]
+  var books = (idx.books || []).map(function (b) {
+    return { title: b[0], author: b[1], slug: b[2], stars: b[3], year: b[4], kind: b[5],
+             nTitle: norm(b[0]), nAuthor: norm(b[1]) };
+  });
+  var bookSlug = {};
+  books.forEach(function (b) { bookSlug[b.slug] = b; });
+  var authors = (idx.authors || []).map(function (a) {
+    return { name: a[0], slug: a[1], count: a[2], nName: norm(a[0]) };
+  });
+  // Book reviews and journal entries: [book slug, anchor, date, text]
+  entries = entries.concat((idx.bookEntries || []).map(function (e) {
+    return { book: e[0], anchor: e[1], date: e[2], text: e[3], nText: norm(e[3]) };
+  }));
+  function starsHtml(n) {
+    return "<span class=\"bstars\" role=\"img\" aria-label=\"" + n + " out of 5 stars\">" +
+      "<span class=\"bstars-on\" style=\"width:" + (n / 5 * 100) + "%\" aria-hidden=\"true\">★★★★★</span>" +
+      "<span aria-hidden=\"true\">★★★★★</span></span>";
+  }
+
   function run() {
     var raw = input.value.trim(), q = norm(raw);
     var url = new URL(location.href);
@@ -94,7 +114,18 @@
       var hits = findAll(e.nText, q);
       if (hits.length) mentions.push({ e: e, at: hits[0], count: hits.length });
     });
-    mentions.sort(function (a, b) { return a.e.date < b.e.date ? 1 : -1; });
+    mentions.sort(function (a, b) { return (a.e.date || "0") < (b.e.date || "0") ? 1 : -1; });
+
+    var bm = books.filter(function (b) {
+      return findAll(b.nTitle, q).length || findAll(b.nAuthor, q).length || b.year === q;
+    });
+    bm.sort(function (a, b) {
+      var ra = a.nTitle === q ? 0 : a.nTitle.indexOf(q) === 0 ? 1 : 2;
+      var rb = b.nTitle === q ? 0 : b.nTitle.indexOf(q) === 0 ? 1 : 2;
+      return ra - rb || (b.stars || 0) - (a.stars || 0) || (a.title < b.title ? -1 : 1);
+    });
+    var am = authors.filter(function (a) { return findAll(a.nName, q).length; });
+    am.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
 
     var dm = directors.filter(function (d) { return findAll(d.nName, q).length; });
     dm.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
@@ -119,9 +150,35 @@
       });
       html += "</ul>";
     }
+    if (am.length) {
+      html += "<h2>Authors <span class=\"muted\">(" + am.length + ")</span></h2><ul class=\"film-hits\">";
+      am.slice(0, 50).forEach(function (a) {
+        html += "<li><a href=\"books/authors/" + a.slug + ".html\">" + highlight(a.name, q) + "</a> " +
+          "<span class=\"muted\">(" + a.count + " book" + (a.count === 1 ? "" : "s") + ")</span></li>";
+      });
+      html += "</ul>";
+    }
+    if (bm.length) {
+      html += "<h2>Books <span class=\"muted\">(" + bm.length + ")</span></h2><ul class=\"film-hits\">";
+      bm.slice(0, 100).forEach(function (b) {
+        html += "<li><a href=\"books/titles/" + b.slug + ".html\">" + highlight(b.title, q) + "</a> " +
+          "<span class=\"muted\">" + (b.year ? "(" + b.year + ")" : "") + (b.author ? " · " + highlight(b.author, q) : "") +
+          "</span>" + (b.stars !== "" ? " · " + starsHtml(b.stars) : "") + "</li>";
+      });
+      html += "</ul>";
+    }
     if (mentions.length) {
       html += "<h2>Mentioned in my writing <span class=\"muted\">(" + mentions.length + ")</span></h2>";
       mentions.slice(0, 150).forEach(function (m) {
+        var many = m.count > 1 ? " · " + m.count + " mentions" : "";
+        if (m.e.book) {
+          var b = bookSlug[m.e.book];
+          html += "<article class=\"hit\"><h3><a href=\"books/titles/" + b.slug + ".html#" + m.e.anchor + "\">" +
+            esc(b.title) + "</a> <span class=\"muted\">" + (b.author ? esc(b.author) : "book") +
+            (m.e.date ? " · " + niceDate(m.e.date) : "") + many + "</span></h3><p>" +
+            snippet(m.e.text, q, m.at) + "</p></article>";
+          return;
+        }
         var f = bySlug[m.e.slug];
         html += "<article class=\"hit\"><h3><a href=\"movies/films/" + f.slug + ".html#" + m.e.date + "\">" +
           esc(f.title) + "</a> <span class=\"muted\">(" + f.year + ") · " + niceDate(m.e.date) +

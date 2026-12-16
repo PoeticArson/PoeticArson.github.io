@@ -1,0 +1,8 @@
+title: The Great Gatsby
+author: F. Scott Fitzgerald
+year: 1925
+cover: 10590366
+goodreads: 4671
+
+== Read
+format: paperback

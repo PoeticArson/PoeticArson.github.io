@@ -1,0 +1,15 @@
+title: Invincible #1
+writer: Robert Kirkman
+artist: Cory Walker, Bill Crabtree
+year: 2003
+series: Invincible
+number: 1
+kind: issue
+goodreads: 19106804
+
+== Read
+rating: 2.5
+format: digital
+
+-- review
+A sort of nothing start. I've watched the first season of the show, so I know it doesn't continue being a nothing series, but if I had picked up the series starting with this first issue I wouldn't be confident this was going places.

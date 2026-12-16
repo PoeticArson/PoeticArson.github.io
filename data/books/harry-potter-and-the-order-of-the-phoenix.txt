@@ -1,0 +1,11 @@
+title: Harry Potter and the Order of the Phoenix
+author: J.K. Rowling
+year: 2003
+series: Harry Potter
+number: 5
+isbn: 9781338299182
+cover: 15158666
+goodreads: 2
+
+== Read
+format: paperback

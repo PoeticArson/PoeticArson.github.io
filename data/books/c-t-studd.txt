@@ -1,0 +1,10 @@
+title: C.T. Studd
+author: Norman Percy Grubb
+year: 1934
+isbn: 9780875082028
+cover: 666708
+goodreads: 1025529
+
+== Read
+finished: 2019-06-29
+format: paperback

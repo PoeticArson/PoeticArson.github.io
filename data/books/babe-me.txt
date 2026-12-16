@@ -1,0 +1,11 @@
+title: Babe & Me
+author: Dan Gutman
+year: 2000
+series: A Baseball Card Adventure
+number: 3
+isbn: 9780380805044
+cover: 237860
+goodreads: 674991
+
+== Read
+format: paperback

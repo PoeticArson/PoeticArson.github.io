@@ -1,0 +1,9 @@
+title: Soldier's Heart
+subtitle: Being the Story of the Enlistment and Due Service of the Boy Charley Goddard in the First Minnesota Volunteers
+author: Gary Paulsen
+year: 1998
+isbn: 9780440228387
+cover: 239473
+
+== Read
+format: paperback

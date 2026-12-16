@@ -1,0 +1,11 @@
+title: Eragon
+author: Christopher Paolini
+year: 2002
+series: The Inheritance Cycle
+number: 1
+isbn: 9780375826696
+cover: 13921600
+goodreads: 113436
+
+== Read
+format: paperback

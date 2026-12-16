@@ -1,0 +1,9 @@
+title: A Whole Nother Story
+author: Cuthbert Soup
+year: 2010
+isbn: 9781599904351
+cover: 6649756
+goodreads: 6676264
+
+== Read
+format: hardcover

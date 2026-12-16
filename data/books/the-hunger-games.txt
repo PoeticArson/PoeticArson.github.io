@@ -1,0 +1,11 @@
+title: The Hunger Games
+author: Suzanne Collins
+year: 2008
+series: The Hunger Games
+number: 1
+isbn: 9781742835754
+cover: 12646537
+goodreads: 2767052
+
+== Read
+format: paperback

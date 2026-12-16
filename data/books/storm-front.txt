@@ -1,0 +1,9 @@
+title: Storm Front
+author: Jim Butcher
+year: 2000
+isbn: 9780451457813
+cover: 6414916
+
+== Read
+format: paperback
+status: reading

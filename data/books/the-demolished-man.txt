@@ -1,0 +1,15 @@
+title: The Demolished Man
+author: Alfred Bester
+year: 1953
+isbn: 9780671820466
+cover: 6874573
+goodreads: 1701611
+
+== Read
+started: 2023-07-29
+finished: 2023-08-17
+rating: 4
+format: paperback
+
+-- review
+Excellently paced. This is a book one could quite easily read in a longer sitting and not bat an eye. The characterization certainly isn't wildly developed, but it is perfect for the purpose at hand and it's definitely not mishandled. All these things are in support of the plot, which is structured well and rewarding to follow along with. Just a really great read.

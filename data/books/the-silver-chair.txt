@@ -1,0 +1,9 @@
+title: The Silver Chair
+author: C.S. Lewis
+year: 1953
+series: Chronicles of Narnia
+number: 4
+cover: 6950992
+goodreads: 65641
+
+== Read

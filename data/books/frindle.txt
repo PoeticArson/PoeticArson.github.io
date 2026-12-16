@@ -1,0 +1,9 @@
+title: Frindle
+author: Andrew Clements
+year: 1996
+isbn: 9780689818769
+cover: 9265167
+goodreads: 439173
+
+== Read
+format: paperback

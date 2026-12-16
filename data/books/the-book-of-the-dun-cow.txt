@@ -1,0 +1,8 @@
+title: The Book of the Dun Cow
+author: Walter Wangerin Jr.
+year: 1978
+isbn: 9781626811034
+
+== Read
+format: digital
+status: reading

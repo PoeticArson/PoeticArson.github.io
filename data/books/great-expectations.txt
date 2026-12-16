@@ -1,0 +1,7 @@
+title: Great Expectations
+author: Charles Dickens
+year: 1861
+cover: 13322313
+goodreads: 2623
+
+== Read

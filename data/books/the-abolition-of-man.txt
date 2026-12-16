@@ -1,0 +1,12 @@
+title: The Abolition of Man
+subtitle: or Reflections on Education with Special Reference to the Teaching of English in the Upper Forms of Schools
+author: C.S. Lewis
+year: 1943
+isbn: 9780020867906
+cover: 6379595
+goodreads: 25825420
+
+== Read
+finished: 2019-07-29
+rating: 4
+format: paperback

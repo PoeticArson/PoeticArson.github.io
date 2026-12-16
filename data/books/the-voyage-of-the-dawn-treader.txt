@@ -1,0 +1,11 @@
+title: The Voyage of the Dawn Treader
+author: C.S. Lewis
+year: 1952
+series: Chronicles of Narnia
+number: 3
+isbn: 9780061125270
+cover: 9184719
+goodreads: 140225
+
+== Read
+format: hardcover

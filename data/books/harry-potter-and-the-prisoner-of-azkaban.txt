@@ -1,0 +1,11 @@
+title: Harry Potter and the Prisoner of Azkaban
+author: J.K. Rowling
+year: 1999
+series: Harry Potter
+number: 3
+isbn: 9780439136365
+cover: 10580435
+goodreads: 5
+
+== Read
+format: paperback

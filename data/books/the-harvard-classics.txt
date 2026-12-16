@@ -1,0 +1,10 @@
+title: The Harvard Classics
+subtitle: All 71 volumes: The Five Foot Shelf and The Shelf of Fiction
+author: Charles W. Eliot
+year: 1909
+isbn: 9782291093152
+cover: 6510320
+
+== Read
+format: digital
+status: reading
