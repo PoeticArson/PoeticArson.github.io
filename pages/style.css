@@ -82,3 +82,5 @@ button.sort { white-space: nowrap; }
 button.sort::after { content: " \25BC"; font-size: 0.7em; visibility: hidden; }
 th[aria-sort] button.sort::after { visibility: visible; }
 th[aria-sort="ascending"] button.sort::after { content: " \25B2"; }
+.tag.spoiler { background: #f3d9a4; color: #5a3d00; }
+@media (prefers-color-scheme: dark) { .tag.spoiler { background: #6b5320; color: #f3e6c8; } }

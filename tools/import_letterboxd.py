@@ -13,7 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
-VIEWING_FIELDS = ["date", "title", "year", "rewatch", "stars", "score", "review", "letterboxd_entry"]
+VIEWING_FIELDS = ["date", "title", "year", "rewatch", "stars", "score", "spoilers", "review",
+                  "letterboxd_entry", "letterboxd_id"]
 FILM_FIELDS = ["title", "year", "director", "stars", "score", "letterboxd", "tmdb_id"]
 
 # Tags that are not directors. Anything left over is treated as a director.

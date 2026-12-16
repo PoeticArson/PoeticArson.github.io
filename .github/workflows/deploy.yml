@@ -1,26 +1,73 @@
 # Builds the site from data/ and pages/ and publishes it to GitHub Pages.
-# Runs on every push to main, and can be started by hand from the Actions tab.
+#
+# - On every push to main: build and publish.
+# - Every night: read the Letterboxd RSS feed; if anything changed, save the
+#   updated data to the repository, then build and publish. If nothing changed,
+#   stop there.
+# - By hand (Actions tab > "Build and publish site" > Run workflow): sync and
+#   publish. Tick "dry run" to only see what the sync would change.
 name: Build and publish site
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 15 * * *"   # 15:00 UTC = 4 a.m. in New Zealand summer (3 a.m. in winter)
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+    inputs:
+      dry_run:
+        description: "Dry run: only show what the Letterboxd sync would change"
+        type: boolean
+        default: false
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
+  sync:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Sync from Letterboxd
+        id: sync
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python tools/sync_letterboxd_rss.py ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Save updated data
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/viewings.csv data/films.csv
+          git commit -m "Nightly sync from Letterboxd"
+          git push
+
+  build:
+    needs: sync
+    # push: always build. Nightly: only if the sync changed something.
+    # By hand: build unless it was a dry run.
+    if: >-
+      always() && (
+        github.event_name == 'push' ||
+        (needs.sync.result == 'success' && (
+          needs.sync.outputs.changed == 'true' ||
+          (github.event_name == 'workflow_dispatch' && !inputs.dry_run))))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main   # includes the data the sync job just saved
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -34,6 +81,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

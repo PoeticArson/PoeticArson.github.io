@@ -250,7 +250,8 @@ def build_films(films):
     for f in films:
         rows = []
         for v in f["viewings"]:
-            rw = ' <span class="tag">rewatch</span>' if v["rewatch"] else ""
+            rw = (' <span class="tag">rewatch</span>' if v["rewatch"] else "") + \
+                 (' <span class="tag spoiler">contains spoilers</span>' if v.get("spoilers") else "")
             score = viewing_score(v)
             rows.append(f"""<article class="entry" id="{v['date']}">
 <h3><a href="../journal/{v['date'][:7]}.html">{nice_date(v['date'])}</a>{rw} · {score}</h3>
@@ -284,7 +285,8 @@ def build_journal(viewings):
         entries = []
         for v in months[ym]:
             f = v["film"]
-            rw = ' <span class="tag">rewatch</span>' if v["rewatch"] else ""
+            rw = (' <span class="tag">rewatch</span>' if v["rewatch"] else "") + \
+                 (' <span class="tag spoiler">contains spoilers</span>' if v.get("spoilers") else "")
             score = viewing_score(v)
             more =f"../films/{f['slug']}.html#{v['date']}"
             entries.append(f"""<article class="entry" id="{v['date']}-{f['slug']}">
