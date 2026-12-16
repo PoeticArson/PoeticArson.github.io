@@ -1,0 +1,140 @@
+// Site search. Runs entirely in the browser using search-index.js (made by build.py).
+(function () {
+  var idx = window.SEARCH_INDEX;
+  var input = document.getElementById("q");
+  var out = document.getElementById("results");
+
+  // Lowercase and strip accents one character at a time, so positions still
+  // line up with the original text when we cut out a snippet.
+  function norm(s) {
+    var r = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i].normalize("NFD")[0].toLowerCase();
+      r += c === "’" || c === "‘" ? "'" : c;
+    }
+    return r;
+  }
+  function esc(s) {
+    return s.replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  // Find q at the start of a word (so "up" doesn't match "cup").
+  function findAll(hay, q) {
+    var hits = [], from = 0, i;
+    while ((i = hay.indexOf(q, from)) !== -1) {
+      if (i === 0 || !/[0-9a-z]/.test(hay[i - 1])) hits.push(i);
+      from = i + 1;
+    }
+    return hits;
+  }
+  function highlight(text, q) {
+    var n = norm(text), hits = findAll(n, q), html = "", last = 0;
+    hits.forEach(function (i) {
+      html += esc(text.slice(last, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>";
+      last = i + q.length;
+    });
+    return html + esc(text.slice(last));
+  }
+  function snippet(text, q, at) {
+    var start = Math.max(0, at - 90), end = Math.min(text.length, at + q.length + 140);
+    while (start > 0 && text[start - 1] !== " ") start--;
+    while (end < text.length && text[end] !== " ") end++;
+    return (start > 0 ? "… " : "") + highlight(text.slice(start, end), q) + (end < text.length ? " …" : "");
+  }
+  function niceDate(d) {
+    var m = ["January", "February", "March", "April", "May", "June", "July",
+             "August", "September", "October", "November", "December"];
+    var p = d.split("-");
+    return m[+p[1] - 1] + " " + +p[2] + ", " + p[0];
+  }
+
+  var films = idx.films.map(function (f) {
+    return { title: f[0], year: f[1], director: f[2], slug: f[3], score: f[4], stars: f[5],
+             nTitle: norm(f[0]), nDirector: norm(f[2]) };
+  });
+  var bySlug = {};
+  films.forEach(function (f) { bySlug[f.slug] = f; });
+  var directors = (idx.directors || []).map(function (d) {
+    return { name: d[0], slug: d[1], count: d[2], nName: norm(d[0]) };
+  });
+  var dirSlug = {};
+  directors.forEach(function (d) { dirSlug[d.name] = d.slug; });
+  function directorLinks(names, q) {
+    return names.split(",").map(function (n) {
+      n = n.trim();
+      var label = highlight(n, q);
+      return dirSlug[n] ? "<a href=\"movies/directors/" + dirSlug[n] + ".html\">" + label + "</a>" : label;
+    }).join(", ");
+  }
+  var entries = idx.entries.map(function (e) {
+    return { slug: e[0], date: e[1], text: e[2], nText: norm(e[2]) };
+  });
+
+  function run() {
+    var raw = input.value.trim(), q = norm(raw);
+    var url = new URL(location.href);
+    if (raw) url.searchParams.set("q", raw); else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+    if (q.length < 2) { out.innerHTML = ""; return; }
+
+    var fm = films.filter(function (f) {
+      return findAll(f.nTitle, q).length || findAll(f.nDirector, q).length || f.year === q;
+    });
+    fm.sort(function (a, b) {
+      var ra = a.nTitle === q ? 0 : a.nTitle.indexOf(q) === 0 ? 1 : 2;
+      var rb = b.nTitle === q ? 0 : b.nTitle.indexOf(q) === 0 ? 1 : 2;
+      // scored films by score; star-only films after them, most stars first
+      function key(f) { return f.score !== "" ? 1000 + f.score : f.stars ? f.stars.split("★").length - 1 + (f.stars.indexOf("½") >= 0 ? 0.5 : 0) : 0; }
+      return ra - rb || key(b) - key(a);
+    });
+
+    var mentions = [];
+    entries.forEach(function (e) {
+      var hits = findAll(e.nText, q);
+      if (hits.length) mentions.push({ e: e, at: hits[0], count: hits.length });
+    });
+    mentions.sort(function (a, b) { return a.e.date < b.e.date ? 1 : -1; });
+
+    var dm = directors.filter(function (d) { return findAll(d.nName, q).length; });
+    dm.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
+
+    var html = "";
+    if (dm.length) {
+      html += "<h2>Directors <span class=\"muted\">(" + dm.length + ")</span></h2><ul class=\"film-hits\">";
+      dm.slice(0, 50).forEach(function (d) {
+        html += "<li><a href=\"movies/directors/" + d.slug + ".html\">" + highlight(d.name, q) + "</a> " +
+          "<span class=\"muted\">(" + d.count + " film" + (d.count === 1 ? "" : "s") + ")</span></li>";
+      });
+      html += "</ul>";
+    }
+    if (fm.length) {
+      html += "<h2>Films <span class=\"muted\">(" + fm.length + ")</span></h2><ul class=\"film-hits\">";
+      fm.slice(0, 100).forEach(function (f) {
+        var score = f.score !== "" ? " · <span class=\"score\">" + f.score + "</span>"
+          : f.stars ? " · <span class=\"stars\" title=\"Letterboxd stars only, not ranked\">" + f.stars + "</span>" : "";
+        html += "<li><a href=\"movies/films/" + f.slug + ".html\">" + highlight(f.title, q) + "</a> " +
+          "<span class=\"muted\">(" + f.year + ")" + (f.director ? " · " + directorLinks(f.director, q) : "") +
+          "</span>" + score + "</li>";
+      });
+      html += "</ul>";
+    }
+    if (mentions.length) {
+      html += "<h2>Mentioned in my writing <span class=\"muted\">(" + mentions.length + ")</span></h2>";
+      mentions.slice(0, 150).forEach(function (m) {
+        var f = bySlug[m.e.slug];
+        html += "<article class=\"hit\"><h3><a href=\"movies/films/" + f.slug + ".html#" + m.e.date + "\">" +
+          esc(f.title) + "</a> <span class=\"muted\">(" + f.year + ") · " + niceDate(m.e.date) +
+          (m.count > 1 ? " · " + m.count + " mentions" : "") + "</span></h3><p>" +
+          snippet(m.e.text, q, m.at) + "</p></article>";
+      });
+    }
+    out.innerHTML = html || "<p class=\"muted\">Nothing found for “" + esc(raw) + "”.</p>";
+  }
+
+  var timer;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  input.value = new URLSearchParams(location.search).get("q") || "";
+  run();
+  input.focus();
+})();

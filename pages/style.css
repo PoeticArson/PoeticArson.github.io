@@ -1,0 +1,84 @@
+/* Starting stylesheet. Copied to site/style.css on the first build only,
+   so edit site/style.css freely afterwards. */
+:root {
+  --bg: #faf7f2;
+  --text: #2a2622;
+  --muted: #7a7168;
+  --accent: #8a3b2e;
+  --rule: #e4ddd2;
+  --tag: #efe8dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1a18;
+    --text: #e8e2d8;
+    --muted: #9a9187;
+    --accent: #e08a72;
+    --rule: #3a3530;
+    --tag: #2e2a26;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.65 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+main, header.site, footer.site { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+header.site { padding-top: 1.25rem; font-size: 0.9rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+form.search input, input.big {
+  font: inherit; color: var(--text); background: transparent;
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0.25rem 0.6rem; width: 11rem;
+}
+input.big { width: 100%; font-size: 1.15rem; padding: 0.5rem 0.75rem; }
+form.search input:focus, input.big:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+mark { background: #f3d9a4; color: inherit; padding: 0 1px; }
+@media (prefers-color-scheme: dark) { mark { background: #6b5320; } }
+ul.film-hits li { margin: 0.35rem 0; }
+.hit { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+.hit h3 { font-size: 1rem; margin: 0; }
+.hit p { margin: 0.3rem 0 0; font-size: 0.95rem; }
+footer.site { margin-top: 4rem; padding-bottom: 2rem; font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 1.5rem 0 0.25rem; }
+h2 { font-size: 1.3rem; margin-top: 2.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
+h3 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+.meta, .muted, .date, .year { color: var(--muted); }
+.meta { margin: 0.2rem 0; }
+.date { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.entry { padding: 1.5rem 0; border-bottom: 1px solid var(--rule); }
+.entry p { margin: 0.6rem 0; }
+blockquote { margin: 0.8rem 0; padding-left: 1rem; border-left: 3px solid var(--rule); color: var(--muted); }
+.tag { font-size: 0.75rem; background: var(--tag); padding: 0.1rem 0.45rem; border-radius: 3px; vertical-align: middle; font-weight: normal; }
+.score { font-variant-numeric: tabular-nums; font-weight: bold; }
+.stars { color: var(--muted); letter-spacing: 0.05em; white-space: nowrap; }
+.note { font-size: 0.85rem; color: var(--muted); margin-top: 2rem; }
+.pager { display: flex; justify-content: space-between; margin: 1rem 0; font-size: 0.95rem; }
+table.ranking { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-top: 1rem; }
+table.ranking th { text-align: left; font-weight: normal; color: var(--muted); border-bottom: 1px solid var(--rule); padding: 0.3rem 0.5rem; }
+table.ranking td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.rank, td.num { text-align: right; font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; }
+td.rank { color: var(--muted); }
+ul.sections li, ul.recent li { margin: 0.4rem 0; }
+ul.months, ul.years { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+ul.unrated { columns: 2; column-gap: 2rem; font-size: 0.95rem; }
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  ul.unrated { columns: 1; }
+  table.ranking td:nth-child(3) { font-size: 0.85rem; }
+}
+
+/* sortable tables */
+table.ranking th.num { text-align: right; }
+button.sort { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.sort:hover { color: var(--accent); }
+button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th[aria-sort] button.sort { color: var(--text); text-decoration: none; }
+/* keep the arrow on the heading's line, and reserve its space on every heading
+   (invisible until sorted) so columns don't shift when you click */
+table.sortable th { white-space: nowrap; }
+button.sort { white-space: nowrap; }
+button.sort::after { content: " \25BC"; font-size: 0.7em; visibility: hidden; }
+th[aria-sort] button.sort::after { visibility: visible; }
+th[aria-sort="ascending"] button.sort::after { content: " \25B2"; }

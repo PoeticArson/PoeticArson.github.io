@@ -1,0 +1,12 @@
+# The built site is made fresh by GitHub on every push
+site/
+
+# Never commit API keys
+tmdb_key.txt
+*.key
+
+# Working files
+data/*.backup.csv
+data/tmdb_check.txt
+__pycache__/
+.claude/
