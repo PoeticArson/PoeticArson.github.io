@@ -166,18 +166,41 @@ def stars_html(rating, h):
             f'<span aria-hidden="true">★★★★★</span></span>')
 
 
+SPOILER = re.compile(r"</?spoiler>", re.I)
+SPOILER_OPEN = ('<span class="spoiler-text" tabindex="0" role="button" title="Spoiler: click to show" '
+                'onclick="this.classList.add(\'shown\')" '
+                'onkeydown="if(event.key===\'Enter\'||event.key===\' \')this.classList.add(\'shown\')">')
+
+
+def balance_spoilers(lines):
+    """Goodreads-style <spoiler>…</spoiler> may run over several lines (paragraphs):
+    close it at the end of each line and reopen it on the next, so every paragraph is whole."""
+    out, inside = [], False
+    for line in lines:
+        prefix = "<spoiler>" if inside and line else ""
+        for tag in SPOILER.findall(line):
+            inside = not tag.startswith("</")
+        out.append(prefix + line + ("</spoiler>" if inside and line else ""))
+    return out
+
+
 def text_html(text, h, more_href=None):
-    """A review or journal entry. Each line is a paragraph; a line starting with '> ' is a quotation."""
+    """A review or journal entry. Each line is a paragraph; a line starting with '> ' is a quotation;
+    text between <spoiler> and </spoiler> stays hidden until clicked."""
     lines = []
-    for line in text.split("\n"):
-        s = line.strip()
-        if s.startswith(">"):
-            s = "<blockquote>" + s.lstrip("> ").strip() + "</blockquote>"
+    for line in balance_spoilers([l.strip() for l in text.split("\n")]):
+        s = line
+        if s.startswith(">") or s.startswith("<spoiler>>"):
+            s = "<blockquote>" + re.sub(r"^(<spoiler>)?>\s*", r"\1", s) + "</blockquote>"
         lines.append(s)
-    return h.review_html("\n".join(lines), more_href)
+    out = h.review_html("\n".join(lines), more_href)
+    return out.replace("&lt;spoiler&gt;", SPOILER_OPEN).replace("&lt;/spoiler&gt;", "</span>") \
+              .replace("&lt;SPOILER&gt;", SPOILER_OPEN).replace("&lt;/SPOILER&gt;", "</span>")
 
 
 def plain(text):
+    """Text for the search index. Spoilers are left out, so search snippets can't give them away."""
+    text = re.sub(r"<spoiler>.*?(</spoiler>|$)", " [spoiler] ", text, flags=re.I | re.S)
     text = re.sub(r"</?(?:i|b|em|strong|blockquote)>", "", text)
     return " ".join(l.lstrip("> ").strip() for l in text.split("\n") if l.strip())
 

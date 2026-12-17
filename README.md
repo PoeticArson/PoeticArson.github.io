@@ -83,6 +83,7 @@ A journal entry written mid-read. As many of these as you like, each starting wi
 -- review
 The final review. Every line is a paragraph.
 > A line starting with > is a quotation.
+Wrap a spoiler like <spoiler>this</spoiler> (as on Goodreads): it stays hidden until clicked.
 ```
 
 - **Book lines** (top of the file): `title` (required), `subtitle`, `author` (comma-separated), `year` (first

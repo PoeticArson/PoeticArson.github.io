@@ -101,3 +101,12 @@ section.read > h2 { font-size: 1.1rem; }
 ul.tier { list-style: none; padding: 0; }
 ul.tier li { margin: 0.35rem 0; }
 @media (max-width: 600px) { img.cover { width: 5.5rem; } }
+
+/* inline spoilers in book reviews: hidden until clicked */
+.spoiler-text { background: var(--text); color: transparent; border-radius: 2px; cursor: pointer; padding: 0 0.15em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.spoiler-text a, .spoiler-text i { color: transparent; }
+.spoiler-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.spoiler-text.shown { background: var(--tag); color: inherit; cursor: auto; }
+.spoiler-text.shown a { color: var(--accent); }
+.spoiler-text.shown i { color: inherit; }
