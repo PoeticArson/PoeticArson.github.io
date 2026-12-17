@@ -2,7 +2,7 @@ title: An Ideal Husband
 author: Oscar Wilde
 year: 1899
 isbn: 9780486414232
-cover: 8243333
+cover: 313093
 goodreads: 5296
 
 == Read

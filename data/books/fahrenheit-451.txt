@@ -2,7 +2,7 @@ title: Fahrenheit 451
 author: Ray Bradbury
 year: 1953
 isbn: 9788496200920
-cover: 15286007
+cover: 12993656
 goodreads: 960429
 
 == Read

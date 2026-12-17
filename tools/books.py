@@ -114,6 +114,8 @@ def parse_file(path):
         book.setdefault(key, "")
     if book["year"] and not re.fullmatch(r"-?\d{1,4}", book["year"]):
         raise BookError(f"{where}: year should be a year like 1929 (got {book['year']!r})")
+    if book["cover"] and not re.fullmatch(r"\d+|none", book["cover"], re.I):
+        raise BookError(f"{where}: cover should be an Open Library cover id (a number) or none")
     for i, r in enumerate(book["reads"], 1):
         rw = f"{where} line {r['line']}"
         r["n"] = i
@@ -287,7 +289,7 @@ def build_book_pages(books, h):
     for b in books:
         rel = "../"
         head = []
-        if b["cover"]:
+        if b["cover"].isdigit():
             head.append(f'<img class="cover" src="https://covers.openlibrary.org/b/id/{h.esc(b["cover"])}-M.jpg" '
                         f'alt="" loading="lazy">')
         head.append(f'<h1>{esc_title(b, h)}{kind_tag(b)}</h1>')

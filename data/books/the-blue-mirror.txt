@@ -2,7 +2,7 @@ title: The Blue Mirror
 author: Kathe Koja
 year: 2004
 isbn: 0142406937
-cover: 8018471
+cover: 15221389
 goodreads: 219589
 
 == Read

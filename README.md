@@ -87,7 +87,7 @@ Wrap a spoiler like <spoiler>this</spoiler> (as on Goodreads): it stays hidden u
 ```
 
 - **Book lines** (top of the file): `title` (required), `subtitle`, `author` (comma-separated), `year` (first
-  published), `series` and `number`, `isbn`, `cover` (an Open Library cover id), `goodreads` (the number in
+  published), `series` and `number`, `isbn`, `cover` (an Open Library cover id, or `none` for no cover), `goodreads` (the number in
   the book's Goodreads address). Leave out anything you don't have.
 - **Comics**: `kind: issue` with `writer:` and `artist:` instead of `author:`, plus `series:` and `number:`
   (the issue). A collected edition is `kind: volume` with `number:` (the volume) and `collects: 1-6`; the
@@ -102,4 +102,5 @@ Tools (each only fills in or adds, never changes what's there):
 - `py -I -X utf8 tools/import_storygraph.py export.csv`: adds books from a StoryGraph export that don't have a
   file yet. Don't commit the export: it holds your whole to-read list.
 - `py -I -X utf8 tools/fill_from_openlibrary.py`: fills blank `year` and `cover` lines. Check the years it
-  prints; it sometimes picks a later edition's year.
+  prints; it sometimes picks a later edition's year. To change a cover, open the book on openlibrary.org,
+  pick an edition you like, and use the number in its cover image address (covers.openlibrary.org/b/id/NUMBER-L.jpg).

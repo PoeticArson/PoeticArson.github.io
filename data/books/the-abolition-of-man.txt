@@ -3,7 +3,7 @@ subtitle: or Reflections on Education with Special Reference to the Teaching of 
 author: C.S. Lewis
 year: 1943
 isbn: 9780020867906
-cover: 6379595
+cover: 13171361
 goodreads: 25825420
 
 == Read

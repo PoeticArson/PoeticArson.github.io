@@ -2,7 +2,7 @@ title: The Merchant of Venice
 author: William Shakespeare
 year: 1600
 isbn: 9780743477567
-cover: 7182819
+cover: 15259202
 goodreads: 24128
 
 == Read

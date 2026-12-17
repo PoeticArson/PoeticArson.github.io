@@ -2,7 +2,7 @@ title: Of Mice and Men
 author: John Steinbeck
 year: 1937
 isbn: 9780142000670
-cover: 14319003
+cover: 10654711
 goodreads: 890
 
 == Read

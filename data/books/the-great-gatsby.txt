@@ -1,7 +1,7 @@
 title: The Great Gatsby
 author: F. Scott Fitzgerald
 year: 1925
-cover: 10590366
+cover: 10502606
 goodreads: 4671
 
 == Read

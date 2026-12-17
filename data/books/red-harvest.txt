@@ -4,7 +4,7 @@ year: 1929
 series: The Continental Op
 number: 1
 isbn: 9780752852614
-cover: 968508
+cover: 419810
 goodreads: 30005
 
 == Read
