@@ -6,6 +6,7 @@ number: 6
 isbn: 9780307283672
 cover: 10716273
 goodreads: 1
+calibre: 1574
 
 == Read
 format: audio

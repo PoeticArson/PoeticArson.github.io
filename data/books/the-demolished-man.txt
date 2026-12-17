@@ -4,6 +4,7 @@ year: 1953
 isbn: 9780671820466
 cover: 6874573
 goodreads: 1701611
+calibre: 1096
 
 == Read
 started: 2023-07-29

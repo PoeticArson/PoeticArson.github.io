@@ -6,6 +6,7 @@ number: 3
 isbn: 9780670015672
 cover: 9020300
 goodreads: 19103097
+calibre: 675
 
 == Read
 format: hardcover

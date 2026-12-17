@@ -6,6 +6,7 @@ number: 1
 isbn: 9780752852614
 cover: 419810
 goodreads: 30005
+calibre: 507
 
 == Read
 started: 2024-04-18

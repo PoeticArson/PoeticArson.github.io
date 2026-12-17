@@ -6,6 +6,7 @@ number: 7
 isbn: 9781526618320
 cover: 15158660
 goodreads: 136251
+calibre: 1587
 
 == Read
 format: hardcover

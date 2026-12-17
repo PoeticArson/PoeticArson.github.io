@@ -3,5 +3,6 @@ author: William Shakespeare
 year: 1597
 cover: 10515590
 goodreads: 18135
+calibre: none
 
 == Read

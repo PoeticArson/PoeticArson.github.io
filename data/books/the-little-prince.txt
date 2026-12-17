@@ -4,6 +4,7 @@ year: 1943
 isbn: 9780749707231
 cover: 10708272
 goodreads: 578618
+calibre: 665
 
 == Read
 format: paperback

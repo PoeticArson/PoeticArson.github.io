@@ -5,6 +5,7 @@ year: 2023
 isbn: 9781514004432
 cover: 13520901
 goodreads: 62697454
+calibre: 1120
 
 == Read
 started: 2023-07-21

@@ -4,6 +4,7 @@ year: 1953
 isbn: 9788496200920
 cover: 12993656
 goodreads: 960429
+calibre: 4490
 
 == Read
 finished: 2023-07-28

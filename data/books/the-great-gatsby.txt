@@ -3,6 +3,7 @@ author: F. Scott Fitzgerald
 year: 1925
 cover: 10502606
 goodreads: 4671
+calibre: 1099
 
 == Read
 format: paperback

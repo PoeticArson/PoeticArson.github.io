@@ -4,6 +4,7 @@ year: 1970
 isbn: 9780553240436
 cover: 380242
 goodreads: 968920
+calibre: 173
 
 == Read
 finished: 2023-06-10

@@ -6,6 +6,7 @@ number: 5
 isbn: 9781338299182
 cover: 15158666
 goodreads: 2
+calibre: 1583
 
 == Read
 format: paperback

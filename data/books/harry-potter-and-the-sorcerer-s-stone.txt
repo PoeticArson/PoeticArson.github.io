@@ -6,6 +6,7 @@ number: 1
 isbn: 9780545069670
 cover: 15155833
 goodreads: 3
+calibre: 1584
 
 == Read
 format: hardcover

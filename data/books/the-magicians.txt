@@ -6,6 +6,7 @@ number: 1
 isbn: 9780670020553
 cover: 6294573
 goodreads: 6101718
+calibre: 674
 
 == Read
 format: hardcover

@@ -4,6 +4,7 @@ year: 1937
 isbn: 9780547951973
 cover: 14627509
 goodreads: 5907
+calibre: 177
 
 == Read
 started: 2024-09-11

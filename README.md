@@ -88,7 +88,7 @@ Wrap a spoiler like <spoiler>this</spoiler> (as on Goodreads): it stays hidden u
 
 - **Book lines** (top of the file): `title` (required), `subtitle`, `author` (comma-separated), `year` (first
   published), `series` and `number`, `isbn`, `cover` (an Open Library cover id, or `none` for no cover), `goodreads` (the number in
-  the book's Goodreads address). Leave out anything you don't have.
+  the book's Goodreads address), `calibre` (the book's Calibre id, or `none` to not use its Calibre cover). Leave out anything you don't have.
 - **Comics**: `kind: issue` with `writer:` and `artist:` instead of `author:`, plus `series:` and `number:`
   (the issue). A collected edition is `kind: volume` with `number:` (the volume) and `collects: 1-6`; the
   series page then shows those issues as "read in Vol. 1".
@@ -104,3 +104,7 @@ Tools (each only fills in or adds, never changes what's there):
 - `py -I -X utf8 tools/fill_from_openlibrary.py`: fills blank `year` and `cover` lines. Check the years it
   prints; it sometimes picks a later edition's year. To change a cover, open the book on openlibrary.org,
   pick an edition you like, and use the number in its cover image address (covers.openlibrary.org/b/id/NUMBER-L.jpg).
+- `py -I -X utf8 tools/covers_from_calibre.py`: on the PC with Calibre, copies covers for books that don't
+  have one yet into `data/books/covers/` (shrunk to 600px tall) and writes the match as a `calibre:` line.
+  It matches by title and author, so check what it prints; fix a wrong match by changing the `calibre:` number.
+  A cover in `data/books/covers/` is used before the Open Library one. Commit the new .jpg files.

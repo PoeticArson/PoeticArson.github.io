@@ -4,6 +4,7 @@ year: 1960
 isbn: 9780062369635
 cover: 14351077
 goodreads: 2657
+calibre: 204
 
 == Read
 format: digital

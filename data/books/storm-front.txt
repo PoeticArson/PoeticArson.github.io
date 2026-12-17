@@ -3,6 +3,7 @@ author: Jim Butcher
 year: 2000
 isbn: 9780451457813
 cover: 6414916
+calibre: 1146
 
 == Read
 format: paperback

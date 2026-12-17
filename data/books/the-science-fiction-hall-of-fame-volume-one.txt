@@ -4,6 +4,7 @@ author: Robert Silverberg
 year: 1970
 isbn: 9781250303622
 cover: 6941459
+calibre: 3595
 
 == Read
 format: digital

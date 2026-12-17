@@ -4,6 +4,7 @@ author: John Green
 year: 2021
 isbn: 9780525555223
 cover: 11426520
+calibre: 5
 
 == Read
 format: digital

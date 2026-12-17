@@ -6,6 +6,7 @@ number: 1
 isbn: 9780671683900
 cover: 8376548
 goodreads: 256008
+calibre: 386
 
 == Read
 finished: 2023-06-07

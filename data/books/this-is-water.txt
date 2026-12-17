@@ -4,5 +4,6 @@ author: David Foster Wallace
 year: 2009
 cover: 6420363
 goodreads: 5986375
+calibre: 3404
 
 == Read

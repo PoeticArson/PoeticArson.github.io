@@ -59,6 +59,11 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
 - Initial import (2026-12-16) from StoryGraph's export (source of truth for ratings: Goodreads had rounded
   half stars) plus 6 unrated books only on Goodreads. Years/covers from Open Library, about a dozen
   years corrected by hand. The raw export is not committed (it holds the to-read list).
+- Covers: the owner dislikes poor scans, leather-bound/antiquarian editions and title pages; check covers
+  by eye. Their own covers come from their Calibre library (`C:\Users\thoma\Calibre Library`, read-only) via
+  `tools/covers_from_calibre.py` into `data/books/covers/<stem>.jpg`, used before Open Library's
+  `cover:` id. `calibre: none` = don't use Calibre's cover (owner rejected those for Merchant of Venice,
+  Romeo and Juliet, Tom Sawyer); `cover: none` = no cover at all. ISBNs in Calibre are unreliable.
 
 ## Data and sync
 - `data/viewings.csv`: date, title, year, rewatch, stars, score, spoilers, review, letterboxd_entry,

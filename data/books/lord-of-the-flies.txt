@@ -4,6 +4,7 @@ year: 1954
 isbn: 9780140283334
 cover: 8684447
 goodreads: 7624
+calibre: 1497
 
 == Read
 format: paperback

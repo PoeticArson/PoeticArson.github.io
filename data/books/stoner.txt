@@ -2,6 +2,7 @@ title: Stoner
 author: John Williams
 year: 1965
 cover: 8310729
+calibre: 1086
 
 == Read
 format: digital

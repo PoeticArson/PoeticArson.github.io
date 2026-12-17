@@ -6,6 +6,7 @@ number: 2
 isbn: 9780434020805
 cover: 8572829
 goodreads: 10079321
+calibre: 677
 
 == Read
 format: paperback

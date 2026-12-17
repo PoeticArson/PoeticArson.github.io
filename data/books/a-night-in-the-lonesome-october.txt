@@ -4,6 +4,7 @@ year: 1993
 isbn: 9780380771417
 cover: 6940895
 goodreads: 62005
+calibre: 13
 
 == Read
 started: 2023-10-01

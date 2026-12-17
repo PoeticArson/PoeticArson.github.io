@@ -6,6 +6,7 @@ number: 3
 isbn: 9780439136365
 cover: 10580435
 goodreads: 5
+calibre: 1581
 
 == Read
 format: paperback

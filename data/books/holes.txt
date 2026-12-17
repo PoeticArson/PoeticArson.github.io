@@ -6,6 +6,7 @@ number: 1
 isbn: 9780439244190
 cover: 19797
 goodreads: 38709
+calibre: 657
 
 == Read
 format: paperback

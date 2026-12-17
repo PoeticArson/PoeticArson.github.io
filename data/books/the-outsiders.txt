@@ -4,6 +4,7 @@ year: 1967
 isbn: 9780140385724
 cover: 7263662
 goodreads: 7840334
+calibre: 3841
 
 == Read
 format: paperback

@@ -7,14 +7,16 @@ A file that can't be read stops the build with the file name and line number.
 import calendar
 import html
 import re
+import shutil
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
 BOOKS = Path(__file__).resolve().parent.parent / "data" / "books"
+COVERS = BOOKS / "covers"   # <file stem>.jpg, from tools/covers_from_calibre.py; used before Open Library
 
 BOOK_KEYS = {"title", "subtitle", "author", "writer", "artist", "year", "series", "number",
-             "kind", "collects", "isbn", "cover", "goodreads"}
+             "kind", "collects", "isbn", "cover", "goodreads", "calibre"}
 READ_KEYS = {"started", "finished", "rating", "format", "status", "spoilers"}
 KINDS = {"book", "issue", "volume"}
 STATUSES = {"finished", "reading", "abandoned"}
@@ -110,12 +112,14 @@ def parse_file(path):
     book["authors"] = names(book.get("author", "")) + names(book.get("writer", ""))
     book["artists"] = names(book.get("artist", ""))
     book["collects_nums"] = parse_collects(book.get("collects", ""), where)
-    for key in ("year", "series", "number", "isbn", "cover", "goodreads"):
+    for key in ("year", "series", "number", "isbn", "cover", "goodreads", "calibre"):
         book.setdefault(key, "")
     if book["year"] and not re.fullmatch(r"-?\d{1,4}", book["year"]):
         raise BookError(f"{where}: year should be a year like 1929 (got {book['year']!r})")
     if book["cover"] and not re.fullmatch(r"\d+|none", book["cover"], re.I):
         raise BookError(f"{where}: cover should be an Open Library cover id (a number) or none")
+    if book["calibre"] and not re.fullmatch(r"\d+|none", book["calibre"], re.I):
+        raise BookError(f"{where}: calibre should be a Calibre book id (a number) or none")
     for i, r in enumerate(book["reads"], 1):
         rw = f"{where} line {r['line']}"
         r["n"] = i
@@ -285,13 +289,24 @@ def esc_title(b, h):
 # ---------------------------------------------------------------- pages
 
 
+def cover_src(b, h):
+    """A book page's cover: your own (data/books/covers), else Open Library's, else none."""
+    if b["cover"].lower() == "none":
+        return ""
+    if (COVERS / f"{b['slug']}.jpg").exists():
+        return f"../covers/{h.esc(b['slug'])}.jpg"
+    if b["cover"].isdigit():
+        return f"https://covers.openlibrary.org/b/id/{h.esc(b['cover'])}-M.jpg"
+    return ""
+
+
 def build_book_pages(books, h):
     for b in books:
         rel = "../"
         head = []
-        if b["cover"].isdigit():
-            head.append(f'<img class="cover" src="https://covers.openlibrary.org/b/id/{h.esc(b["cover"])}-M.jpg" '
-                        f'alt="" loading="lazy">')
+        src = cover_src(b, h)
+        if src:
+            head.append(f'<img class="cover" src="{src}" alt="" loading="lazy">')
         head.append(f'<h1>{esc_title(b, h)}{kind_tag(b)}</h1>')
         if b["subtitle"]:
             head.append(f'<p class="subtitle">{h.esc(b["subtitle"])}</p>')
@@ -582,6 +597,8 @@ def search_index(books, h):
 def build(h):
     """Write every books page. Returns the search index pieces and a one-line summary."""
     books, reads = load()
+    if COVERS.is_dir():
+        shutil.copytree(COVERS, h.SITE / "books" / "covers", dirs_exist_ok=True)
     build_book_pages(books, h)
     years = build_years(reads, h)
     build_all(books, h)
