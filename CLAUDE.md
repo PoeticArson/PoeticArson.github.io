@@ -15,7 +15,7 @@ build; TV, Video games, and Poetry & other writing are placeholder pages in `pag
   `data-sort`, `data-type="number"`, `data-first="desc"`, `data-order` tiebreak, empty cells last).
   Every page has the header search box. Reuse these for new sections rather than inventing new ones.
 - Hosting: GitHub Pages, `build_type=workflow`. `.github/workflows/deploy.yml` builds and deploys on every
-  push to main, and runs a nightly Letterboxd sync (cron `0 15 * * *`, 4am NZ) plus manual dispatch with a
+  push to main, and runs a nightly Letterboxd sync (cron `37 10,12,14 * * *`: three tries between ~11:30pm and ~3:30am NZ, because GitHub delays scheduled runs by hours) plus manual dispatch with a
   `dry_run` input. Actions are on their Node 24 versions (checkout@v7, setup-python@v7, configure-pages@v6,
   upload-pages-artifact@v5, deploy-pages@v5).
 - Local preview: `.claude/launch.json` config "site" serves `site/` on 127.0.0.1:8765 (file:// breaks CSS).

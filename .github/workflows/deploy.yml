@@ -12,7 +12,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 15 * * *"   # 15:00 UTC = 4 a.m. in New Zealand summer (3 a.m. in winter)
+    # GitHub often starts scheduled runs hours late, worst on the hour, so try three times at an
+    # off-peak minute: 10:37, 12:37 and 14:37 UTC = 11:37 p.m., 1:37 a.m. and 3:37 a.m. in New Zealand
+    # summer (an hour earlier in winter). A run that finds nothing new stops after the sync step.
+    - cron: "37 10,12,14 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
