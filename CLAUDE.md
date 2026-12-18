@@ -69,7 +69,7 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
 - `data/viewings.csv`: date, title, year, rewatch, stars, score, spoilers, review, letterboxd_entry,
   letterboxd_id. `data/films.csv`: title, year, director, stars, score, letterboxd, tmdb_id.
   Written as utf-8-sig.
-- `tools/sync_letterboxd_rss.py` (nightly): reads the 50 newest diary items from
+- `tools/sync_letterboxd_rss.py` (nightly): reads the 10 newest diary items (Letterboxd cut the feed from 50 to 10 in Dec 2026) from
   https://letterboxd.com/poeticarson/rss/; Letterboxd wins for date, rewatch, stars, spoilers, review;
   score changes only when a marker is present. Adds new films with TMDb id and director.
 - `tools/import_letterboxd.py`: merges a full export; only adds rows, never changes existing ones.

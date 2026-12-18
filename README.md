@@ -16,14 +16,14 @@ Log on Letterboxd as usual. Start a review with `{85}` (or `{85, down from 90}`)
 That's all: every night at about 4 a.m. (New Zealand time) GitHub reads your Letterboxd RSS feed
 (`tools/sync_letterboxd_rss.py`), saves any changes to `data/` with a "Nightly sync from Letterboxd" commit, and republishes the site.
 
-What the nightly sync handles, for your 50 most recent diary entries:
+What the nightly sync handles, for your 10 most recent diary entries (Letterboxd's feed only holds 10):
 - new viewings and new films (with TMDb id and director),
 - edits you make on Letterboxd: review text, `{85}` score, stars, rewatch, spoiler flag (Letterboxd wins),
 - spoiler-flagged reviews get a "contains spoilers" tag on the site.
 
 What it doesn't handle:
 - entries you delete on Letterboxd (delete the row in `data/viewings.csv`),
-- edits to entries older than your newest 50 (use a full export, below).
+- edits to entries older than your newest 10 (use a full export, below).
 
 Run it now instead of waiting: GitHub repository > Actions > "Build and publish site" > Run workflow.
 Tick "dry run" to only see what would change. If a nightly run fails, GitHub emails you.

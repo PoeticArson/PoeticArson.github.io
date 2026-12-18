@@ -2,7 +2,7 @@
 
 Usage:  py tools/sync_letterboxd_rss.py [--dry-run] [--feed FILE]
 
-The feed holds your 50 most recent diary entries. For each one this:
+The feed holds your 10 most recent diary entries. For each one this:
   - adds it to data/viewings.csv if it's new,
   - otherwise updates its review text, stars, rewatch flag, spoiler flag and,
     if the review starts with {85}, its score (Letterboxd wins for these),
