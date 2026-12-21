@@ -13,7 +13,7 @@ The site is hosted on GitHub Pages. Every push to GitHub rebuilds and republishe
 ## Day to day
 
 Log on Letterboxd as usual. Start a review with `{85}` (or `{85, down from 90}`) to give that viewing a score.
-That's all: three times a night (about 11:30 p.m., 1:30 a.m. and 3:30 a.m. New Zealand time, though GitHub sometimes starts them late) GitHub reads your Letterboxd RSS feed
+That's all: three times a night (set for about 8:15 p.m., 10:15 p.m. and 12:15 a.m. Central, an hour later during daylight saving, though GitHub often starts them hours late) GitHub reads your Letterboxd RSS feed
 (`tools/sync_letterboxd_rss.py`), saves any changes to `data/` with a "Nightly sync from Letterboxd" commit, and republishes the site.
 
 What the nightly sync handles, for your 10 most recent diary entries (Letterboxd's feed only holds 10):
