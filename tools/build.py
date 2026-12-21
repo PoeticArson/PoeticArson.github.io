@@ -251,10 +251,15 @@ def surname_key(name):
 # ---------------------------------------------------------------- pages
 
 
+def newest_first(viewings):
+    """Viewings by date, latest first; films seen on the same day stay in title order."""
+    return sorted(viewings, key=lambda v: v["date"], reverse=True)
+
+
 def build_films(films):
     for f in films:
         rows = []
-        for v in f["viewings"]:
+        for v in newest_first(f["viewings"]):
             rw = (' <span class="tag">rewatch</span>' if v["rewatch"] else "") + \
                  (' <span class="tag spoiler">contains spoilers</span>' if v.get("spoilers") else "")
             score = viewing_score(v)
@@ -288,7 +293,7 @@ def build_journal(viewings):
     keys = sorted(months)
     for i, ym in enumerate(keys):
         entries = []
-        for v in months[ym]:
+        for v in newest_first(months[ym]):
             f = v["film"]
             rw = (' <span class="tag">rewatch</span>' if v["rewatch"] else "") + \
                  (' <span class="tag spoiler">contains spoilers</span>' if v.get("spoilers") else "")

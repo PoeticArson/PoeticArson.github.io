@@ -24,7 +24,7 @@ build; TV, Video games, and Poetry & other writing are placeholder pages in `pag
 Pages: monthly journal (`movies/journal/YYYY-MM.html`, long reviews excerpted at 1200 chars with
 "Continue reading →"), per release year (`movies/years/`), per film (`movies/films/<slug>.html`, every viewing),
 per director (`movies/directors/`, sortable index by surname / films seen / average), and `movies/all.html`
-("Every film I've seen").
+("Every film I've seen"). Journal entries run newest first on month and film pages (the owner's preference).
 
 Scoring rules (the owner was explicit about these):
 - Each viewing keeps its own score. A film's current score = its most recent 100-point score.
