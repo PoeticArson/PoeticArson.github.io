@@ -8,4 +8,4 @@ goodreads: 14778
 == Read
 finished: 2020-01-31
 rating: 4
-format: paperback
+format: physical

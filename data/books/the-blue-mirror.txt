@@ -9,7 +9,7 @@ goodreads: 219589
 started: 2023-07-31
 finished: 2023-09-26
 rating: 3
-format: paperback
+format: physical
 
 -- review
 Koja knows her way around imagery and figurative language. That is clear. There were plenty of moments in this book that I felt inspired to write down elsewhere to remember later and enjoy anew.

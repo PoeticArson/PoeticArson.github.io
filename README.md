@@ -75,7 +75,7 @@ isbn: 9780752852614
 started: 2024-04-18
 finished: 2024-09-09
 rating: 3.5
-format: digital
+format: ebook
 
 -- 2024-05-02 · p. 80
 A journal entry written mid-read. As many of these as you like, each starting with "-- " and a date.
@@ -91,9 +91,10 @@ Wrap a spoiler like <spoiler>this</spoiler> (as on Goodreads): it stays hidden u
   the book's Goodreads address), `calibre` (the book's Calibre id, or `none` to not use its Calibre cover). Leave out anything you don't have.
 - **Comics**: `kind: issue` with `writer:` and `artist:` instead of `author:`, plus `series:` and `number:`
   (the issue). A collected edition is `kind: volume` with `number:` (the volume) and `collects: 1-6`; the
-  series page then shows those issues as "read in Vol. 1".
+  series page then shows those issues as "read in Vol. 1". Comics are listed on their own page, not with the books.
 - **Reads**: each `== Read` starts one read of the book, oldest first; add a new `== Read` at the bottom for a
-  reread. Read lines: `started`, `finished` (dates as 2024-09-11), `rating` (0-5 in half stars), `format`,
+  reread. Read lines: `started`, `finished` (dates as 2024-09-11), `rating` (0-5 in half stars),
+  `format` (`physical`, `ebook` or `audiobook`: just the medium, not the edition; for comics, `physical` or `digital`),
   `status: reading` (still reading) or `status: abandoned` (didn't finish), `spoilers: yes`.
 - A book's rating is the rating of its most recent rated read. Ratings are never converted to anything else.
 - Reads with no finish date are listed under "Earlier" on the year pages.

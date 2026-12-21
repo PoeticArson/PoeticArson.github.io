@@ -6,4 +6,4 @@ isbn: 9780440228387
 cover: 239473
 
 == Read
-format: paperback
+format: physical

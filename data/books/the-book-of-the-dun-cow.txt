@@ -5,5 +5,5 @@ isbn: 9781626811034
 calibre: 4980
 
 == Read
-format: digital
+format: ebook
 status: reading

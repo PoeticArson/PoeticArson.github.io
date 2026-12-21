@@ -10,4 +10,4 @@ calibre: 4693
 == Read
 finished: 2020-07-05
 rating: 5
-format: paperback
+format: physical

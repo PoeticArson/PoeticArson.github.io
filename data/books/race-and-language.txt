@@ -3,5 +3,5 @@ author: Edward A. Freeman
 isbn: 9781523958740
 
 == Read
-format: paperback
+format: physical
 status: abandoned

@@ -7,4 +7,4 @@ goodreads: 1025529
 
 == Read
 finished: 2019-06-29
-format: paperback
+format: physical

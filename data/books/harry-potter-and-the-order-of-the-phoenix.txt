@@ -9,4 +9,4 @@ goodreads: 2
 calibre: 1583
 
 == Read
-format: paperback
+format: physical

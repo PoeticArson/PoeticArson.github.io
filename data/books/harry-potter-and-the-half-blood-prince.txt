@@ -9,4 +9,4 @@ goodreads: 1
 calibre: 1574
 
 == Read
-format: audio
+format: audiobook

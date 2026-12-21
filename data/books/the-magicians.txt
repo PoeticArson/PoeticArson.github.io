@@ -9,4 +9,4 @@ goodreads: 6101718
 calibre: 674
 
 == Read
-format: hardcover
+format: physical

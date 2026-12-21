@@ -9,4 +9,4 @@ goodreads: 19103097
 calibre: 675
 
 == Read
-format: hardcover
+format: physical

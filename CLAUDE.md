@@ -48,6 +48,10 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   per-read journal entries, and the owner edits them by hand on GitHub mobile. Parse errors stop the build.
 - Ratings are 0-5 stars in half steps (the owner's 10-point scale), shown as five CSS-filled stars. No
   100-point scores, no rank numbers: lists group by star tier. Current rating = most recent rated read.
+- The owner doesn't care about editions or print formats, only the medium: `format:` is physical, ebook or
+  audiobook (parser folds paperback/hardcover/digital/audio into those). Comics (`kind: issue|volume`) are
+  their own basket: `format:` is physical or digital, listed on `books/comics.html`, left out of `all.html` and `list.html`; year,
+  author and series pages still mix them in with a "comic" tag.
 - Each read is its own block (`== Read`) holding dated mid-read journal entries plus a final review; the book
   page shows reads newest first. Rereads are just later reads.
 - Pages: `books/titles/<file stem>`, `books/years/<year read>` (+ `earlier` for undated reads), `authors/`

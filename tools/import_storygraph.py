@@ -60,6 +60,11 @@ def file_text(b):
     return "\n".join(lines) + "\n"
 
 
+# Only the general medium is kept, never the edition; comics are physical or digital
+FORMAT = {"paperback": "physical", "hardcover": "physical", "digital": "ebook", "audio": "audiobook"}
+COMIC_FORMAT = {"paperback": "physical", "hardcover": "physical", "digital": "digital"}
+
+
 def from_row(row):
     title, subtitle = row["Title"].strip(), ""
     series = number = ""
@@ -86,7 +91,7 @@ def from_row(row):
         last = i == len(spans) - 1
         rmeta = [("started", start), ("finished", finish if status == "finished" or not last else ""),
                  ("rating", row["Star Rating"].rstrip("0").rstrip(".") if last else ""),
-                 ("format", row["Format"]), ("status", status if last and status != "finished" else "")]
+                 ("format", (FORMAT if kind == "book" else COMIC_FORMAT).get(row["Format"].lower(), "")), ("status", status if last and status != "finished" else "")]
         reads.append({"meta": rmeta, "review": review_text(row["Review"]) if last else ""})
     return {"meta": meta, "reads": reads, "title": title, "isbn": row["ISBN/UID"]}
 

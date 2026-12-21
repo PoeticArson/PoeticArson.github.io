@@ -12,7 +12,7 @@ calibre: 507
 started: 2024-04-18
 finished: 2024-09-09
 rating: 3.5
-format: digital
+format: ebook
 
 -- review
 This is a tough one to judge with the break I gave it in the middle—it's hard to know how much that's affecting things—but I gotta say that it didn't leave me quite as charmed as it found me.

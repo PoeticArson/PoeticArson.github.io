@@ -6,4 +6,4 @@ goodreads: 4671
 calibre: 1099
 
 == Read
-format: paperback
+format: physical

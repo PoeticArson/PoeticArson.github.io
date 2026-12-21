@@ -7,5 +7,5 @@ cover: 11426520
 calibre: 5
 
 == Read
-format: digital
+format: ebook
 status: reading

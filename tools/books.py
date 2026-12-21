@@ -20,6 +20,12 @@ BOOK_KEYS = {"title", "subtitle", "author", "writer", "artist", "year", "series"
 READ_KEYS = {"started", "finished", "rating", "format", "status", "spoilers"}
 KINDS = {"book", "issue", "volume"}
 STATUSES = {"finished", "reading", "abandoned"}
+# How a book was read: only the general medium, never the edition.
+# Comics are physical or digital; books are physical, ebook or audiobook.
+FORMATS = {"physical": "physical", "hard copy": "physical", "print": "physical", "paperback": "physical",
+           "hardcover": "physical", "hardback": "physical", "ebook": "ebook", "e-book": "ebook",
+           "digital": "ebook", "kindle": "ebook", "audiobook": "audiobook", "audio": "audiobook"}
+FORMAT_LABELS = {"physical": "physical copy", "ebook": "ebook", "audiobook": "audiobook", "digital": "digital"}
 READ_LINE = re.compile(r"^==\s*Read\b.*$", re.I)
 ENTRY_LINE = re.compile(r"^--\s*(review|\d{4}-\d{2}-\d{2})\s*[·:,\-–—]*\s*(.*)$", re.I)
 KEY_LINE = re.compile(r"^([a-z]+)\s*:\s*(.*)$")
@@ -129,6 +135,14 @@ def parse_file(path):
         for key in ("started", "finished"):
             if r[key] and not valid_date(r[key]):
                 raise BookError(f"{rw}: {key} should be a date like 2024-09-11 (got {r[key]!r})")
+        if r["format"]:
+            fmt = FORMATS.get(r["format"].lower())
+            if is_comic(book):
+                fmt = {"physical": "physical", "ebook": "digital"}.get(fmt)
+            if not fmt:
+                allowed = "physical or digital (it's a comic)" if is_comic(book) else "physical, ebook or audiobook"
+                raise BookError(f"{rw}: format should be {allowed} (got {r['format']!r})")
+            r["format"] = fmt
         r["rating"] = parse_rating(r.get("rating", ""), rw)
         r["status"] = (r.get("status") or "finished").lower()
         if r["status"] not in STATUSES:
@@ -141,6 +155,10 @@ def parse_file(path):
     rated = [r["rating"] for r in book["reads"] if r["rating"] is not None]
     book["rating"] = rated[-1] if rated else None
     return book
+
+
+def is_comic(b):
+    return b["kind"] in ("issue", "volume")
 
 
 def valid_date(s):
@@ -245,7 +263,7 @@ def people_links(people, rel, h):
 
 
 def byline(b, rel, h):
-    if b["kind"] in ("issue", "volume") and b["artists"]:
+    if is_comic(b) and b["artists"]:
         parts = []
         if b["authors"]:
             parts.append("written by " + people_links(b["authors"], rel, h))
@@ -328,7 +346,7 @@ def build_book_pages(books, h):
         for r in reversed(b["reads"]):
             label = (f"Read {r['n']} · " if many else "") + read_dates(r, h)
             rating = f' · {stars_html(r["rating"], h)}' if r["rating"] is not None else ""
-            fmt = f' <span class="muted">({h.esc(r["format"])})</span>' if r["format"] else ""
+            fmt = f' <span class="muted">({FORMAT_LABELS[r["format"]]})</span>' if r["format"] else ""
             parts = [f'<section class="read" id="read-{r["n"]}">',
                      f'<h2>{label}{rating}{fmt}{read_tags(r)}</h2>']
             for e in r["entries"]:
@@ -383,8 +401,12 @@ def build_years(reads, h):
         prev = f'<a href="{pages[i-1]}.html">← {names[pages[i-1]]}</a>' if i else "<span></span>"
         nxt = f'<a href="{pages[i+1]}.html">{names[pages[i+1]]} →</a>' if i + 1 < len(pages) else "<span></span>"
         pager = f'<nav class="pager">{prev}{nxt}</nav>'
-        intro = (f'<p class="meta">{len(rs)} read · {rated} rated</p>' if y != "earlier" else
-                 f'<p class="meta">{len(rs)} books I read before I started logging dates.</p>')
+        n_comics = sum(1 for r in rs if is_comic(r["book"]))
+        n_books = len(rs) - n_comics
+        count = " · ".join(x for x in (plural(n_books, "book") if n_books else "",
+                                       plural(n_comics, "comic") if n_comics else "") if x)
+        intro = (f'<p class="meta">{count} · {rated} rated</p>' if y != "earlier" else
+                 f'<p class="meta">{count} I read before I started logging dates.</p>')
         body = f"<h1>{titles[y]}</h1>\n{intro}\n{pager}\n" + "\n".join(read_entry(r, h, "../") for r in rs) + f"\n{pager}"
         h.write(f"books/years/{y}.html", h.page("../../", titles[y], body,
                 [("Books", "books/index.html"), ("Years", "books/years/index.html")]))
@@ -430,11 +452,21 @@ def finished_books(books):
     return [b for b in books if any(r["status"] == "finished" for r in b["reads"])]
 
 
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def build_all(books, h):
-    done = finished_books(books)
+    comics = [b for b in finished_books(books) if is_comic(b)]
+    n_rated = sum(1 for b in comics if b["rating"] is not None)
+    body = (f"<h1>Comics</h1>\n<p class=\"meta\">{plural(len(comics), 'comic')}, {n_rated} rated, grouped by my most recent "
+            f"rating. <a href=\"series/index.html\">Series pages</a> go issue by issue.</p>\n" + by_rating(comics, "", h))
+    h.write("books/comics.html", h.page("../", "Comics", body, [("Books", "books/index.html")]))
+
+    done = [b for b in finished_books(books) if not is_comic(b)]
     rated = sum(1 for b in done if b["rating"] is not None)
-    body = (f"<h1>Every book I've read</h1>\n<p class=\"meta\">{len(done)} books and comics, {rated} rated, "
-            f"grouped by my most recent rating. There's also a <a href=\"list.html\">sortable table</a>.</p>\n"
+    body = (f"<h1>Every book I've read</h1>\n<p class=\"meta\">{len(done)} books, {rated} rated, "
+            f"grouped by my most recent rating. There's also a <a href=\"list.html\">sortable table</a>, and <a href=\"comics.html\">comics have their own page</a>.</p>\n"
             + by_rating(done, "", h))
     h.write("books/all.html", h.page("../", "Every book", body, [("Books", "books/index.html")]))
 
@@ -562,13 +594,15 @@ def build_home(books, reads, h):
         cur.append(f"<li>{book_link(b, '')}{kind_tag(b)}{who}{since}{notes}</li>")
     done = sorted((r for r in reads if r["status"] == "finished" and r["finished"]),
                   key=lambda r: (r["finished"], r["book"]["title"]), reverse=True)[:8]
-    n_done = len(finished_books(books))
+    n_comics = sum(1 for b in finished_books(books) if is_comic(b))
+    n_done = len(finished_books(books)) - n_comics
     body = f"""<h1>Books</h1>
 <p>Books and comics I've read, and what I made of them. Ratings are out of five stars.</p>
 <ul class="sections">
 <li><a href="years/index.html">By year read</a> — what I read each year, with my reviews</li>
-<li><a href="all.html">Everything, by rating</a> — all {n_done} books and comics</li>
-<li><a href="list.html">Everything, in a table</a> — sortable by author, publication year, rating</li>
+<li><a href="all.html">Books, by rating</a> — all {n_done}</li>
+<li><a href="list.html">Books, in a table</a> — sortable by author, publication year, rating</li>
+<li><a href="comics.html">Comics</a> — all {n_comics}, by rating</li>
 <li><a href="authors/index.html">Authors and artists</a></li>
 <li><a href="series/index.html">Series</a> — including comics, issue by issue</li>
 </ul>

@@ -8,4 +8,4 @@ goodreads: 6
 calibre: 1582
 
 == Read
-format: digital
+format: ebook

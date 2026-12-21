@@ -7,4 +7,4 @@ cover: 6374127
 goodreads: 3790380
 
 == Read
-format: hardcover
+format: physical

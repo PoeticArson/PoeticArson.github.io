@@ -5,4 +5,4 @@ isbn: 9780808511779
 goodreads: 1617
 
 == Read
-format: hardcover
+format: physical

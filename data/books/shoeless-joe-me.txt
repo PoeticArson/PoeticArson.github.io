@@ -8,4 +8,4 @@ cover: 52217
 goodreads: 92747
 
 == Read
-format: paperback
+format: physical

@@ -11,6 +11,7 @@ goodreads: 31923033
 started: 2024-05-31
 finished: 2024-05-31
 rating: 3
+format: physical
 
 -- review
 Shade and Kathy are on the road after forming their unlikely partnership in issue #1. We cut to present day Dallas at the site of Kennedy's assassination, which occured some thirty years prior. A man obsessed with Kennedy and his assassination, intent on writing the definitive book on the subject, is overtaken by madness and spawns a Kennedy sphinx as tall as a building, bursting forth from beneath the tarmac. Who shot JFK? The Sphynx's riddle.

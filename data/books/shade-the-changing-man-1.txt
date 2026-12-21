@@ -11,6 +11,7 @@ goodreads: 31923013
 started: 2024-05-23
 finished: 2024-05-23
 rating: 3.5
+format: physical
 
 -- review
 Effectively sets the stage and premise. Not a lot to hang onto yet, but that's to be somewhat expected from a first issue. Excited to see where Shade takes us.

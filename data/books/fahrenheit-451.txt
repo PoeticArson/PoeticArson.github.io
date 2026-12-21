@@ -9,7 +9,7 @@ calibre: 4490
 == Read
 finished: 2023-07-28
 rating: 3
-format: hardcover
+format: physical
 
 -- review
 Based on the notations given to the rating system on this platform, I can't give this book more than three stars. I did not, in fact, <i>really</i> like it, but I did, simply, like it. There were segments I really liked, perhaps even loved. Here are a few:

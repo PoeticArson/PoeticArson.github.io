@@ -10,7 +10,7 @@ calibre: 13
 started: 2023-10-01
 finished: 2024-03-20
 rating: 1
-format: paperback
+format: physical
 
 -- review
 Oof. I'll start by saying I did not give this book the ideal reading timeline. I started this book on October 1st and just finished it tonight, March 19th. Of course, the book's poor quality is partially to blame for my nigh total lack of enthusiasm or urgency. Ironically, I think I could have had an even more negative reaction had I read this straight through, being more tied to the characters (whatever there is to be tied to). I came back to finish this book being very detached and that may have been to its benefit.

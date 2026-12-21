@@ -11,7 +11,7 @@ calibre: 1120
 started: 2023-07-21
 finished: 2023-07-29
 rating: 5
-format: hardcover
+format: physical
 
 -- review
 A truly lovely work dealing with the burden of living, while also recognizing the gift of living. Alan Noble deals with this subject so well. Deft, frank, firm, and gentle.

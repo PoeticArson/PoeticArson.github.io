@@ -7,4 +7,4 @@ goodreads: 378
 calibre: 1418
 
 == Read
-format: paperback
+format: physical

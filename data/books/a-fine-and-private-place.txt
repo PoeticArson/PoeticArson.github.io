@@ -9,4 +9,4 @@ calibre: 890
 == Read
 finished: 2022-09-24
 rating: 3
-format: paperback
+format: physical

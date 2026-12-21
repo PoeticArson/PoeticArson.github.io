@@ -9,4 +9,4 @@ goodreads: 25825420
 == Read
 finished: 2019-07-29
 rating: 4
-format: paperback
+format: physical

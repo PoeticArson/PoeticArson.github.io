@@ -6,5 +6,5 @@ isbn: 9782291093152
 cover: none
 
 == Read
-format: digital
+format: ebook
 status: reading

@@ -5,5 +5,5 @@ isbn: 9781531888046
 cover: 8283901
 
 == Read
-format: audio
+format: audiobook
 status: reading

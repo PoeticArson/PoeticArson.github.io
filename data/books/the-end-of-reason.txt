@@ -8,4 +8,4 @@ goodreads: 2159889
 
 == Read
 finished: 2020-01-17
-format: hardcover
+format: physical

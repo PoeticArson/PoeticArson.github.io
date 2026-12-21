@@ -6,5 +6,5 @@ cover: 6414916
 calibre: 1146
 
 == Read
-format: paperback
+format: physical
 status: reading

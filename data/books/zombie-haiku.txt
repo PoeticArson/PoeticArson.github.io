@@ -10,7 +10,7 @@ goodreads: 2470643
 started: 2023-07-24
 finished: 2023-07-24
 rating: 3
-format: paperback
+format: physical
 
 -- review
 Quite an intriguing idea. The lone survivor of a local airport zombie attack, who's slowly succumbing to the bite he's just received, recovers the journal of a zombie he just killed, the one who provided the bite. Turns out, the journal is filled with haikus the man had written throughout his life... And also throughout his death. His second life. His zombie phase. That's right. Zombie... Haikus.
