@@ -237,9 +237,9 @@ def short_date(d):
 def read_dates(r, h):
     s, f = r["started"], r["finished"]
     if r["status"] == "reading":
-        return f"Started {h.nice_date(s)}" if s else "Reading now"
+        return f"Reading since {h.nice_date(s)}" if s else "Reading now"
     if r["status"] == "abandoned":
-        return "Didn't finish" + (f" · started {h.nice_date(s)}" if s else "")
+        return "Didn't finish" + (f", started {h.nice_date(s)}" if s else "")
     if s and f and s != f:
         if s[:4] == f[:4]:
             return f"{short_date(s)} – {h.nice_date(f)}"
@@ -273,17 +273,17 @@ def byline(b, rel, h):
 
 
 def kind_tag(b):
-    return {"issue": ' <span class="tag">comic</span>', "volume": ' <span class="tag">collected volume</span>'}.get(b["kind"], "")
+    return {"issue": ' <span class="tag">Comic</span>', "volume": ' <span class="tag">Collected volume</span>'}.get(b["kind"], "")
 
 
 def read_tags(r):
     t = ""
     if r["n"] > 1:
-        t += ' <span class="tag">reread</span>'
+        t += ' <span class="tag">Reread</span>'
     if r["status"] == "abandoned":
-        t += ' <span class="tag">didn\'t finish</span>'
+        t += ' <span class="tag">Didn\'t finish</span>'
     if r["spoilers"]:
-        t += ' <span class="tag spoiler">contains spoilers</span>'
+        t += ' <span class="tag spoiler">Contains spoilers</span>'
     return t
 
 
@@ -307,12 +307,13 @@ def esc_title(b, h):
 # ---------------------------------------------------------------- pages
 
 
-def cover_src(b, h):
-    """A book page's cover: your own (data/books/covers), else Open Library's, else none."""
+def cover_src(b, h, rel="../"):
+    """A book's cover: your own (data/books/covers), else Open Library's, else none.
+    `rel` is the path from the current page to the books/ folder."""
     if b["cover"].lower() == "none":
         return ""
     if (COVERS / f"{b['slug']}.jpg").exists():
-        return f"../covers/{h.esc(b['slug'])}.jpg"
+        return f"{rel}covers/{h.esc(b['slug'])}.jpg"
     if b["cover"].isdigit():
         return f"https://covers.openlibrary.org/b/id/{h.esc(b['cover'])}-M.jpg"
     return ""
@@ -321,64 +322,82 @@ def cover_src(b, h):
 def build_book_pages(books, h):
     for b in books:
         rel = "../"
-        head = []
+        many = len(b["reads"]) > 1
         src = cover_src(b, h)
-        if src:
-            head.append(f'<img class="cover" src="{src}" alt="" loading="lazy">')
-        head.append(f'<h1>{esc_title(b, h)}{kind_tag(b)}</h1>')
-        if b["subtitle"]:
-            head.append(f'<p class="subtitle">{h.esc(b["subtitle"])}</p>')
-        bits = [byline(b, rel, h)]
+        cover = f'<img class="cover" src="{src}" alt="">' if src else ""
+        side = [stars_html(b["rating"], h) if b["rating"] is not None else "Not rated"]
+        if b["authors"] and b["artists"]:
+            side += ["Written by " + people_links(b["authors"], rel, h), "Art by " + people_links(b["artists"], rel, h)]
+        elif b["authors"] or b["artists"]:
+            side.append(people_links(b["authors"] or b["artists"], rel, h))
         if b["year"]:
-            bits.append(b["year"])
+            side.append(f"Published in {b['year']}")
         if b["series"]:
             num = f' #{h.esc(b["number"])}' if b["number"] and b["kind"] != "volume" else \
                   (f', Vol. {h.esc(b["number"])}' if b["number"] else "")
-            bits.append(f'<a href="{rel}series/{series_slug(b, h)}.html">{h.esc(b["series"])}</a>{num}')
-        head.append(f'<p class="meta">{" · ".join(x for x in bits if x)}</p>')
+            side.append(f'<a href="{rel}series/{series_slug(b, h)}.html">{h.esc(b["series"])}</a>{num}')
         if b["collects_nums"]:
-            head.append(f'<p class="meta">Collects issues {h.esc(b["collects"])}</p>')
-        links = f' · <a href="https://www.goodreads.com/book/show/{h.esc(b["goodreads"])}">Goodreads</a>' if b["goodreads"] else ""
-        head.append(f'<p class="meta">My rating: {stars_html(b["rating"], h)}{links}</p>')
+            side.append(f'Collects issues {h.esc(b["collects"])}')
+        if not many and b["reads"] and b["reads"][0]["format"]:
+            side.append(FORMAT_LABELS[b["reads"][0]["format"]].capitalize())
+        if is_comic(b):
+            side.append(kind_tag(b).strip())
+        if b["goodreads"]:
+            side.append(f'<a href="https://www.goodreads.com/book/show/{h.esc(b["goodreads"])}">Goodreads</a>')
 
-        many = len(b["reads"]) > 1
         sections = []
         for r in reversed(b["reads"]):
-            label = (f"Read {r['n']} · " if many else "") + read_dates(r, h)
-            rating = f' · {stars_html(r["rating"], h)}' if r["rating"] is not None else ""
-            fmt = f' <span class="muted">({FORMAT_LABELS[r["format"]]})</span>' if r["format"] else ""
-            parts = [f'<section class="read" id="read-{r["n"]}">',
-                     f'<h2>{label}{rating}{fmt}{read_tags(r)}</h2>']
+            label = (f"Read {r['n']}, " if many else "") + read_dates(r, h)
+            fmt = f' <span class="tag">{FORMAT_LABELS[r["format"]].capitalize()}</span>' if many and r["format"] else ""
+            rating = f'<span class="right">{stars_html(r["rating"], h)}</span>' if many and r["rating"] is not None else ""
+            parts = [f'<section class="read" id="read-{r["n"]}">', f'<h2>{label}{fmt}{read_tags(r)}{rating}</h2>']
             for e in r["entries"]:
-                lab = f' · {h.esc(e["label"])}' if e["label"] else ""
-                parts.append(f'<article class="entry jnote" id="read-{r["n"]}-{e["date"]}">\n'
-                             f'<p class="date">{h.nice_date(e["date"])}{lab}</p>\n{text_html(e["text"], h)}\n</article>')
+                lab = f', {h.esc(e["label"])}' if e["label"] else ""
+                parts.append(f'<article class="jnote" id="read-{r["n"]}-{e["date"]}">\n'
+                             f'<h3>{h.nice_date(e["date"])}{lab}</h3>\n'
+                             f'{h.text_block(text_html(e["text"], h), h.plain_length(e["text"]))}\n</article>')
             if r["review"]:
-                parts.append(f'<article class="entry" id="read-{r["n"]}-review">\n<p class="date">Review</p>\n'
-                             f'{text_html(r["review"], h)}\n</article>')
+                title = "<h3>Review</h3>\n" if r["entries"] else ""
+                parts.append(f'<article id="read-{r["n"]}-review">\n{title}'
+                             f'{h.text_block(text_html(r["review"], h), h.plain_length(r["review"]), drop=True)}\n</article>')
             elif not r["entries"]:
                 parts.append('<p class="muted">Nothing written about this read.</p>')
             parts.append("</section>")
             sections.append("\n".join(parts))
         if not sections:
             sections.append('<p class="muted">No reads logged yet.</p>')
-        body = "\n".join(head) + "\n" + "\n".join(sections)
-        crumbs = [("Books", "books/index.html")]
-        if b["series"]:
-            crumbs.append((b["series"], f"books/series/{series_slug(b, h)}.html"))
-        h.write(f"books/titles/{b['slug']}.html", h.page("../../", b["title"], body, crumbs))
+        subtitle = f'<p class="subtitle">{h.esc(b["subtitle"])}</p>' if b["subtitle"] else ""
+        h.write(f"books/titles/{b['slug']}.html", h.page("../../", b["title"], h.sheet(
+            b["title"], "", cover + "<div>" + "".join(f"<p>{x}</p>" for x in side) + "</div>",
+            "\n".join(sections), subtitle), "Books"))
 
 
-def read_entry(r, h, rel, show_review=True):
-    """One read, as it appears on a year page or the landing page."""
+def people_line(b, rel, h):
+    """Who made it, for the small line under a title."""
+    who = people_links(b["authors"] or b["artists"], rel, h)
+    return ", ".join(x for x in (who, "comic" if is_comic(b) else "") if x)
+
+
+def read_entry(r, h, rel):
+    """One read, as it appears on a year page: like a film in the movie journal."""
     b = r["book"]
-    rating = f' · {stars_html(r["rating"], h)}' if r["rating"] is not None else ""
-    who = f' <span class="muted">{byline(b, rel, h)}</span>' if b["authors"] or b["artists"] else ""
+    facts = byline(b, rel, h)
+    facts = facts[:1].upper() + facts[1:]
+    if r["finished"]:
+        facts += ("<br>" if facts else "") + f"Finished {short_date(r['finished'])}"
     more = f'{rel}titles/{b["slug"]}.html#read-{r["n"]}'
-    review = text_html(r["review"], h, more) if show_review and r["review"] else ""
-    date_line = f'<p class="date">{h.nice_date(r["finished"])}</p>\n' if r["finished"] else ""
-    return (f'<article class="entry" id="{b["slug"]}-{r["n"]}">\n{date_line}'
-            f'<h3>{book_link(b, rel)}{kind_tag(b)}{who}{rating}{read_tags(r)}</h3>\n{review}\n</article>')
+    mark = stars_html(r["rating"], h)
+    return h.journal_row(f'{b["slug"]}-{r["n"]}', book_link(b, rel), facts + kind_tag(b) + read_tags(r), mark,
+                         text_html(r["review"], h, more))
+
+
+def read_rows(rs, h, rel, dates=True):
+    """Reads with nothing written about them, as a ruled list."""
+    def sub(r):
+        done = f"finished {short_date(r['finished'])}" if dates and r["finished"] else ""
+        return ", ".join(x for x in (people_line(r["book"], rel, h), done) if x) + read_tags(r)
+    return h.rows((book_link(r["book"], rel), sub(r),
+                   f'<span class="right">{stars_html(r["rating"], h) if r["rating"] is not None else ""}</span>') for r in rs)
 
 
 def build_years(reads, h):
@@ -398,22 +417,26 @@ def build_years(reads, h):
         rs = sorted(years[y], key=lambda r: (r["finished"], r["book"]["title"])) if y != "earlier" else \
              sorted(undated, key=lambda r: r["book"]["title"].lower())
         rated = sum(1 for r in rs if r["rating"] is not None)
+        written = [r for r in rs if r["review"]]
+        unwritten = [r for r in rs if not r["review"]]
         prev = f'<a href="{pages[i-1]}.html">← {names[pages[i-1]]}</a>' if i else "<span></span>"
         nxt = f'<a href="{pages[i+1]}.html">{names[pages[i+1]]} →</a>' if i + 1 < len(pages) else "<span></span>"
         pager = f'<nav class="pager">{prev}{nxt}</nav>'
         n_comics = sum(1 for r in rs if is_comic(r["book"]))
         n_books = len(rs) - n_comics
-        count = " · ".join(x for x in (plural(n_books, "book") if n_books else "",
-                                       plural(n_comics, "comic") if n_comics else "") if x)
-        intro = (f'<p class="meta">{count} · {rated} rated</p>' if y != "earlier" else
-                 f'<p class="meta">{count} I read before I started logging dates.</p>')
-        body = f"<h1>{titles[y]}</h1>\n{intro}\n{pager}\n" + "\n".join(read_entry(r, h, "../") for r in rs) + f"\n{pager}"
-        h.write(f"books/years/{y}.html", h.page("../../", titles[y], body,
-                [("Books", "books/index.html"), ("Years", "books/years/index.html")]))
+        count = " and ".join(x for x in (plural(n_books, "book") if n_books else "",
+                                         plural(n_comics, "comic") if n_comics else "") if x)
+        intro = f"{count}, {rated} rated" if y != "earlier" else f"{count} I read before I started logging dates"
+        body = h.hero(titles[y], f'{intro}<br><a href="index.html">All years</a>',
+                      h.starburst(len(rs), "read")) + f"\n{pager}\n" + "\n".join(read_entry(r, h, "../") for r in written)
+        if unwritten:
+            body += ('\n<section class="wide">' + ("<h2>Also read</h2>\n" if written else "")
+                     + '<div class="two">' + read_rows(unwritten, h, "../") + "</div></section>")
+        h.write(f"books/years/{y}.html", h.page("../../", titles[y], body + f"\n{pager}", "Books"))
     items = "".join(f'<li><a href="{y}.html">{names[y]}</a> <span class="muted">'
                     f'({len(years[y]) if y != "earlier" else len(undated)})</span></li>' for y in reversed(pages))
     h.write("books/years/index.html", h.page("../../", "Books by year read",
-            f'<h1>Books by the year I read them</h1>\n<ul class="years">{items}</ul>', [("Books", "books/index.html")]))
+            h.hero("Books by the year I read them") + f'\n<ul class="years big">{items}</ul>', "Books"))
     return pages
 
 
@@ -422,9 +445,9 @@ TIERS = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0]
 
 def book_row_html(b, rel, h, show_author=True):
     yr = last_finished_year(b)
-    who = f' <span class="muted">· {people_links(b["authors"] or b["artists"], rel, h)}</span>' if show_author and (b["authors"] or b["artists"]) else ""
-    read = f' <span class="muted">· read {yr}</span>' if yr else ""
-    return f"<li>{book_link(b, rel)}{kind_tag(b)}{who}{read}</li>"
+    who = people_links(b["authors"] or b["artists"], rel, h) if show_author else ""
+    sub = ", ".join(x for x in (who, "comic" if is_comic(b) else "", f"read {yr}" if yr else "") if x)
+    return f"<li>{book_link(b, rel)}" + (f"<small>{sub}</small>" if sub else "") + "</li>"
 
 
 def last_finished_year(b):
@@ -438,13 +461,13 @@ def by_rating(books, rel, h, show_author=True):
     for t in TIERS:
         bs = sorted((b for b in books if b["rating"] == t), key=lambda b: b["title"].lower())
         if bs:
-            out.append(f'<h2>{stars_html(t, h)} <span class="muted">({len(bs)})</span></h2>\n'
-                       f'<ul class="tier">{"".join(book_row_html(b, rel, h, show_author) for b in bs)}</ul>')
+            out.append(f'<section class="shelf"><h2>{stars_html(t, h)} <small>{plural(len(bs), "title")}</small></h2>\n'
+                       f'<ul class="tier">{"".join(book_row_html(b, rel, h, show_author) for b in bs)}</ul></section>')
     unrated = sorted((b for b in books if b["rating"] is None and any(r["status"] == "finished" for r in b["reads"])),
                      key=lambda b: b["title"].lower())
     if unrated:
-        out.append(f'<h2>Read, not rated <span class="muted">({len(unrated)})</span></h2>\n'
-                   f'<ul class="unrated">{"".join(book_row_html(b, rel, h, show_author) for b in unrated)}</ul>')
+        out.append(f'<section class="shelf"><h2>Read, not rated <small>{plural(len(unrated), "title")}</small></h2>\n'
+                   f'<ul class="tier">{"".join(book_row_html(b, rel, h, show_author) for b in unrated)}</ul></section>')
     return "\n".join(out)
 
 
@@ -459,16 +482,17 @@ def plural(n, word):
 def build_all(books, h):
     comics = [b for b in finished_books(books) if is_comic(b)]
     n_rated = sum(1 for b in comics if b["rating"] is not None)
-    body = (f"<h1>Comics</h1>\n<p class=\"meta\">{plural(len(comics), 'comic')}, {n_rated} rated, grouped by my most recent "
-            f"rating. <a href=\"series/index.html\">Series pages</a> go issue by issue.</p>\n" + by_rating(comics, "", h))
-    h.write("books/comics.html", h.page("../", "Comics", body, [("Books", "books/index.html")]))
+    body = (h.hero("Comics", f'{n_rated} rated, grouped by my most recent rating.<br>'
+                   '<a href="series/index.html">Series pages</a> go issue by issue.',
+                   h.starburst(len(comics), "comic" if len(comics) == 1 else "comics")) + "\n" + by_rating(comics, "", h))
+    h.write("books/comics.html", h.page("../", "Comics", body, "Books"))
 
     done = [b for b in finished_books(books) if not is_comic(b)]
     rated = sum(1 for b in done if b["rating"] is not None)
-    body = (f"<h1>Every book I've read</h1>\n<p class=\"meta\">{len(done)} books, {rated} rated, "
-            f"grouped by my most recent rating. There's also a <a href=\"list.html\">sortable table</a>, and <a href=\"comics.html\">comics have their own page</a>.</p>\n"
-            + by_rating(done, "", h))
-    h.write("books/all.html", h.page("../", "Every book", body, [("Books", "books/index.html")]))
+    body = (h.hero("Every book I've read", f"{rated} rated, grouped by my most recent rating.<br>"
+                   'There\'s also a <a href="list.html">sortable table</a>, and <a href="comics.html">comics have their own page</a>.',
+                   h.starburst(len(done), "books")) + "\n" + by_rating(done, "", h))
+    h.write("books/all.html", h.page("../", "Every book", body, "Books"))
 
     rows = []
     for order, b in enumerate(sorted(done, key=lambda b: (-(b["rating"] if b["rating"] is not None else -1), b["title"].lower())), 1):
@@ -480,12 +504,12 @@ def build_all(books, h):
                     f'<td data-sort="{h.esc(" ".join(first))}">{people_links(people, "", h)}</td>'
                     f'<td class="num">{h.esc(b["year"])}</td><td class="num">{yr}</td>'
                     f'<td class="num" data-sort="{rating}">{stars_html(b["rating"], h) if b["rating"] is not None else ""}</td></tr>')
-    body = ("<h1>Every book, in a table</h1>\n<p class=\"meta\">Click a column heading to sort by it.</p>\n"
-            '<table class="ranking sortable"><thead><tr><th>Title</th><th>Author</th>'
+    body = (h.hero("Every book, in a table", "Click a column heading to sort by it.") + "\n"
+            '<div class="scroll"><table class="ranking sortable"><thead><tr><th>Title</th><th>Author</th>'
             '<th class="num" data-type="number">Published</th><th class="num" data-type="number" data-first="desc">Read</th>'
             '<th class="num" data-type="number" data-first="desc" aria-sort="descending">Rating</th>'
-            f'</tr></thead><tbody>{"".join(rows)}</tbody></table>\n<script src="../sortable.js"></script>')
-    h.write("books/list.html", h.page("../", "Every book, in a table", body, [("Books", "books/index.html")]))
+            f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>\n<script src="../sortable.js"></script>')
+    h.write("books/list.html", h.page("../", "Every book, in a table", body, "Books"))
 
 
 def group_people(books):
@@ -504,26 +528,25 @@ def build_authors(books, h):
         done = finished_books(bs)
         ratings = [b["rating"] for b in done if b["rating"] is not None]
         avg = sum(ratings) / len(ratings) if ratings else None
-        avg_note = f" · average {stars_html(avg, h)} <span class=\"muted\">({avg:.1f} from {len(ratings)} rated)</span>" if ratings else ""
+        avg_note = f"<br>{stars_html(avg, h)} average of {len(ratings)} rated" if ratings else ""
         current = [b for b in bs if b not in done]
-        body = (f"<h1>{h.esc(name)}</h1>\n<p class=\"meta\">{len(done)} read{avg_note}</p>\n"
-                + by_rating(done, "../", h, show_author=False))
+        body = (h.hero(name, f'{len(done)} read{avg_note}<br><a href="index.html">All authors and artists</a>')
+                + "\n" + by_rating(done, "../", h, show_author=False))
         if current:
-            body += ("\n<h2>Reading now, or put down</h2>\n<ul>" +
-                     "".join(f"<li>{book_link(b, '../')}</li>" for b in current) + "</ul>")
-        h.write(f"books/authors/{h.slugify(name)}.html", h.page("../../", name, body,
-                [("Books", "books/index.html"), ("Authors", "books/authors/index.html")]))
+            body += ('\n<section class="shelf"><h2>Reading now, or put down</h2>\n<ul class="tier">' +
+                     "".join(f"<li>{book_link(b, '../')}</li>" for b in current) + "</ul></section>")
+        h.write(f"books/authors/{h.slugify(name)}.html", h.page("../../", name, body, "Books"))
         rows.append(f'<tr data-order="{order}"><td data-sort="{h.esc(" ".join(h.surname_key(name)))}">'
                     f'<a href="{h.slugify(name)}.html">{h.esc(name)}</a></td><td class="num">{len(done)}</td>'
                     f'<td class="num" data-sort="{f"{avg:.3f}" if avg is not None else ""}">'
                     f'{stars_html(avg, h) if avg is not None else ""}</td></tr>')
-    body = (f"<h1>Authors and artists</h1>\n<p class=\"meta\">{len(by)} people. Average is of the books I've rated. "
-            "Click a column heading to sort by it.</p>\n"
+    body = (h.hero("Authors and artists", "Averages are of the books I've rated. Click a column heading to sort by it.",
+                   h.starburst(len(by), "people")) + "\n"
             '<table class="ranking sortable"><thead><tr><th aria-sort="ascending">Name</th>'
             '<th class="num" data-type="number" data-first="desc">Read</th>'
             '<th class="num" data-type="number" data-first="desc">Average</th>'
             f'</tr></thead><tbody>{"".join(rows)}</tbody></table>\n<script src="../../sortable.js"></script>')
-    h.write("books/authors/index.html", h.page("../../", "Authors", body, [("Books", "books/index.html")]))
+    h.write("books/authors/index.html", h.page("../../", "Authors", body, "Books"))
     return by
 
 
@@ -562,53 +585,67 @@ def build_series(books, h):
                 status = "" if any(r["status"] == "finished" for r in b["reads"]) else ' <span class="muted">(reading)</span>'
                 items.append(f'<tr>{num}<td>{book_link(b, rel)}{status}</td><td class="num">{yr}</td>'
                              f'<td class="num">{stars_html(b["rating"], h) if b["rating"] is not None else ""}</td></tr>')
-        body = f"<h1>{h.esc(name)}</h1>\n"
         people = list(dict.fromkeys(p for b in bs for p in b["authors"]))
-        if people:
-            body += f'<p class="meta">{people_links(people, rel, h)}</p>\n'
+        body = h.hero(name, (people_links(people, rel, h) + "<br>" if people else "")
+                      + '<a href="index.html">All series</a>') + "\n"
         if items:
-            body += ('<table class="ranking"><thead><tr><th>#</th><th>Title</th><th class="num">Read</th>'
+            body += ('<table class="ranking"><thead><tr><th class="rank">No.</th><th>Title</th><th class="num">Read</th>'
                      f'<th class="num">Rating</th></tr></thead><tbody>{"".join(items)}</tbody></table>')
         if volumes:
-            body += "\n<h2>Collected volumes</h2>\n<ul>" + "".join(
-                f'<li>{book_link(v, rel)}' + (f' <span class="muted">(issues {h.esc(v["collects"])})</span>' if v["collects"] else "")
-                + (f' · {stars_html(v["rating"], h)}' if v["rating"] is not None else "") + "</li>" for v in volumes) + "</ul>"
-        h.write(f"books/series/{slug_of(name, h)}.html", h.page("../../", name, body,
-                [("Books", "books/index.html"), ("Series", "books/series/index.html")]))
+            body += '\n<section class="wide"><h2>Collected volumes</h2>\n' + h.rows(
+                (book_link(v, rel), f'Issues {h.esc(v["collects"])}' if v["collects"] else "",
+                 f'<span class="right">{stars_html(v["rating"], h) if v["rating"] is not None else ""}</span>')
+                for v in volumes) + "</section>"
+        h.write(f"books/series/{slug_of(name, h)}.html", h.page("../../", name, body, "Books"))
     items = "".join(f'<li><a href="{slug_of(n, h)}.html">{h.esc(n)}</a> <span class="muted">({len(by[n])})</span></li>'
                     for n in sorted(by, key=lambda s: re.sub(r"^(the|a|an) ", "", s.lower())))
-    h.write("books/series/index.html", h.page("../../", "Series", f"<h1>Series</h1>\n<ul>{items}</ul>",
-            [("Books", "books/index.html")]))
+    h.write("books/series/index.html", h.page("../../", "Series",
+            h.hero("Series", "Including comics, issue by issue") + f'\n<ul class="tier wide">{items}</ul>', "Books"))
     return by
 
 
-def build_home(books, reads, h):
+def reading_now(reads, rel, h):
+    """Covers of what I'm reading, latest first (whole rows of three), and the rest as a line of links."""
     current = [r for r in reads if r["status"] == "reading"]
     current.sort(key=lambda r: (r["entries"][-1]["date"] if r["entries"] else r["started"] or ""), reverse=True)
-    cur = []
-    for r in current:
-        b = r["book"]
-        who = f' <span class="muted">· {people_links(b["authors"] or b["artists"], "", h)}</span>' if b["authors"] or b["artists"] else ""
-        since = f' <span class="muted">· since {h.nice_date(r["started"])}</span>' if r["started"] else ""
-        notes = f' <span class="muted">· {len(r["entries"])} journal entr{"y" if len(r["entries"]) == 1 else "ies"}</span>' if r["entries"] else ""
-        cur.append(f"<li>{book_link(b, '')}{kind_tag(b)}{who}{since}{notes}</li>")
+    current = [r["book"] for r in current]
+    if not current:
+        return ""
+    shown = [b for b in current if cover_src(b, h, rel)][:6]
+    if len(shown) > 3:
+        shown = shown[:len(shown) // 3 * 3]
+    rest = [b for b in current if b not in shown]
+    out = '<div class="covers">' + "".join(
+        f'<a href="{rel}titles/{b["slug"]}.html"><img src="{cover_src(b, h, rel)}" alt="{h.esc(b["title"])}"></a>'
+        for b in shown) + "</div>" if shown else ""
+    if rest:
+        links = [book_link(b, rel) for b in rest]
+        text = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " and " + links[-1]
+        out += f'\n<p class="also">{"Also " if shown else ""}{text}</p>'
+    return out
+
+
+def finished_rows(reads, rel, h, n):
     done = sorted((r for r in reads if r["status"] == "finished" and r["finished"]),
-                  key=lambda r: (r["finished"], r["book"]["title"]), reverse=True)[:8]
+                  key=lambda r: (r["finished"], r["book"]["title"]), reverse=True)[:n]
+    return read_rows(done, h, rel, dates=False)
+
+
+def build_home(books, reads, h):
     n_comics = sum(1 for b in finished_books(books) if is_comic(b))
     n_done = len(finished_books(books)) - n_comics
-    body = f"""<h1>Books</h1>
-<p>Books and comics I've read, and what I made of them. Ratings are out of five stars.</p>
-<ul class="sections">
-<li><a href="years/index.html">By year read</a> — what I read each year, with my reviews</li>
-<li><a href="all.html">Books, by rating</a> — all {n_done}</li>
-<li><a href="list.html">Books, in a table</a> — sortable by author, publication year, rating</li>
-<li><a href="comics.html">Comics</a> — all {n_comics}, by rating</li>
-<li><a href="authors/index.html">Authors and artists</a></li>
-<li><a href="series/index.html">Series</a> — including comics, issue by issue</li>
-</ul>
-""" + (f'<h2>Reading now</h2>\n<ul class="recent">{"".join(cur)}</ul>\n' if cur else "") + \
-        '<h2>Recently finished</h2>\n' + "\n".join(read_entry(r, h, "", show_review=False) for r in done)
-    h.write("books/index.html", h.page("../", "Books", body))
+    links = h.section_links([
+        ("years/index.html", "By year read", "What I read each year, with my reviews"),
+        ("all.html", "Books, by rating", f"All {n_done}, from five stars down"),
+        ("list.html", "Books, in a table", "Sortable by author, publication year and rating"),
+        ("comics.html", "Comics", f"All {n_comics}, by rating"),
+        ("authors/index.html", "Authors and artists", "Everyone I've read, with my average rating"),
+        ("series/index.html", "Series", "Including comics, issue by issue")])
+    now = reading_now(reads, "", h)
+    body = (h.hero("Books", "Books and comics I've read, and what I made of them", h.starburst(n_done, "books"))
+            + f'\n{links}\n<div class="split even">' + (f"<section><h2>Reading now</h2>\n{now}</section>\n" if now else "")
+            + f'<section><h2>Recently finished</h2>\n{finished_rows(reads, "", h, 8)}</section></div>')
+    h.write("books/index.html", h.page("../", "Books", body, "Books"))
 
 
 def search_index(books, h):
@@ -629,7 +666,8 @@ def search_index(books, h):
 
 
 def build(h):
-    """Write every books page. Returns the search index pieces and a one-line summary."""
+    """Write every books page. Returns the search index pieces, a one-line summary and every read
+    (the home page shows some of them)."""
     books, reads = load()
     if COVERS.is_dir():
         shutil.copytree(COVERS, h.SITE / "books" / "covers", dirs_exist_ok=True)
@@ -642,4 +680,4 @@ def build(h):
     rated = sum(1 for b in books if b["rating"] is not None)
     summary = (f"Built {len(books)} book pages ({rated} rated), {len(years)} year pages, "
                f"{len(people)} author pages, {len(series)} series pages.")
-    return search_index(books, h), summary
+    return search_index(books, h), summary, reads
