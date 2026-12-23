@@ -8,6 +8,7 @@ kind: issue
 goodreads: 19106804
 
 == Read
+finished: 2024-09-30
 rating: 2.5
 format: digital
 

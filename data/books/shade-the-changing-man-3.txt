@@ -8,6 +8,7 @@ kind: issue
 goodreads: 54511127
 
 == Read
+finished: 2024-09-12
 rating: 3
 format: physical
 
