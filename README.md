@@ -26,7 +26,8 @@ What the nightly sync handles, for your 10 most recent diary entries (Letterboxd
 
 What it doesn't handle:
 - entries you delete on Letterboxd (delete the row in `data/viewings.csv`),
-- edits to entries older than your newest 10 (use a full export, below).
+- edits to entries older than your newest 10. Make the same change in `data/viewings.csv` (a full export won't bring it in:
+  it only adds missing viewings).
 
 Run it now instead of waiting: GitHub repository > Actions > "Build and publish site" > Run workflow.
 Tick "dry run" to only see what would change. If a nightly run fails, GitHub emails you.
