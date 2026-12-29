@@ -567,14 +567,16 @@ def lead_story(viewings, reads):
             + (f'<div class="badge">{badge}</div>' if badge else "") + f'<div class="text">\n{text}\n</div></article>')
 
 
-def build_home(films, viewings, reads):
+def build_home(films, viewings, reads, plays):
     h = sys.modules[__name__]
     now, done = books.reading_now(reads, "books/", h), books.finished_rows(reads, "books/", h, 4)
     body = (f'<h1 class="tagline">{esc(SUBTITLE)}</h1>\n{lead_story(viewings, reads)}\n'
             f'<div class="split even"><section><h2>Recently watched</h2>\n{watched_rows(viewings, "movies/", 12)}'
             f'<p class="all"><a href="movies/all.html">All {len(films)} films</a></p></section>\n<section>'
             + (f"<h2>Reading now</h2>\n{now}\n" if now else "") + f"<h2>Recently finished</h2>\n{done}"
-            '<p class="all"><a href="books/all.html">All books</a></p></section></div>')
+            '<p class="all"><a href="books/all.html">All books</a></p></section></div>\n'
+            f'<section class="even wide"><h2>Recently played</h2>\n{boardgames.lately(plays, "boardgames/", h)}'
+            f'<p class="all"><a href="boardgames/index.html">All board games</a></p></section>\n{boardgames.CREDIT}')
     write("index.html", page("", SITE_NAME, body))
 
 
@@ -629,8 +631,8 @@ def main():
     build_all(films)
     build_movies_home(films, viewings)
     book_index, book_summary, reads = books.build(sys.modules[__name__])
-    game_index, game_summary = boardgames.build(sys.modules[__name__])
-    build_home(films, viewings, reads)
+    game_index, game_summary, plays = boardgames.build(sys.modules[__name__])
+    build_home(films, viewings, reads, plays)
     build_search(films, viewings, {**book_index, **game_index})
     scored = sum(1 for f in films if f["rating"] and f["rating"].ranked)
     stars = sum(1 for f in films if f["rating"] and not f["rating"].ranked)

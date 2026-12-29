@@ -349,6 +349,16 @@ def build_designers(games, h):
     return len(pages)
 
 
+def lately(plays, rel, h):
+    """The six games played most recently, as covers (the home page shows them too)."""
+    late = {}
+    for p in reversed(plays):
+        late.setdefault(p["id"], (p["g"], f'{h.short_date(p["date"])}<br>{played(p["g"])}'))
+        if len(late) == 6:
+            break
+    return cover_grid(late.values(), rel, h)
+
+
 def build_front(games, plays, top, months, h):
     own = sum(1 for g in games if g["owned"])
     n_played = sum(1 for g in games if g["plays"])
@@ -357,12 +367,6 @@ def build_front(games, plays, top, months, h):
         ("most-played.html", "Most played", f'{sum(1 for g in games if len(g["plays"]) >= 10)} games I\'ve played ten times or more'),
         ("rated.html", "Every game, rated", f'{sum(1 for g in games if g["rating"])} games on a 10-point scale'),
         ("shelf.html", "My shelf", f"The {own} games I own")])
-    late = []
-    for p in reversed(plays):
-        if p["g"] not in [g for g, _ in late]:
-            late.append((p["g"], f'{h.short_date(p["date"])}<br>{played(p["g"])}'))
-        if len(late) == 6:
-            break
     latest = plays[-1]["date"][:7]
     most = h.rows((link(g, "", h), "", right(plural(len(g["plays"]), "play")))
                   for g in sorted(games, key=lambda g: (-len(g["plays"]), by_title(g)))[:10])
@@ -373,7 +377,7 @@ def build_front(games, plays, top, months, h):
     burst = h.starburst(f"{len(plays):,}", "plays").replace("<b>", f'<b style="{BIG}">')
     page("index.html", SECTION,
          h.hero(SECTION, f"{n_played} games played since January 2020", burst)
-         + f'\n{links}\n<section class="even"><h2>On the table lately</h2>\n{cover_grid(late, "", h)}'
+         + f'\n{links}\n<section class="even"><h2>On the table lately</h2>\n{lately(plays, "", h)}'
          f'<p class="all"><a href="journal/{latest}.html">Everything I played in {h.month_name(latest).split()[0]}</a></p></section>\n'
          f'<div class="split even wide"><section><h2>Most played</h2>\n{most}<p class="all"><a href="designers/index.html">Designers</a></p></section>\n'
          f'<section><h2>My top ten</h2>\n{ten}</section></div>\n<section class="wide lined"><h2>Latest write-ups</h2>\n{written}</section>', h)
@@ -393,6 +397,8 @@ def search_index(games, h):
 
 
 def build(h):
+    """Write every board games page. Returns the search index pieces, a one-line summary and every play
+    (the home page shows the latest)."""
     games, plays, top = load(h)
     covers = h.DATA / "boardgames" / "covers"
     if covers.is_dir():
@@ -403,4 +409,4 @@ def build(h):
     designers = build_designers(games, h)
     build_front(games, plays, top, months, h)
     return search_index(games, h), (f"Built {len(games)} board game pages from {len(plays)} plays, {len(months)} journal months, "
-                                    f"{designers} designer pages, {sum(1 for g in games if g['cover'])} covers.")
+                                    f"{designers} designer pages, {sum(1 for g in games if g['cover'])} covers."), plays

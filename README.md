@@ -6,7 +6,7 @@
 - `data/boardgames/`: board game plays, games and covers (see "Board games" below).
 - `pages/`: hand-written pages. Edit these freely: `style.css` (the look of every page), and the TV, games and writing sections.
   Each page is a `<title>…</title>` line followed by its own content; the header, menu and footer are added when the site is built.
-  The home page is made automatically from your latest reviews, films and books.
+  The home page is made automatically from your latest reviews, films, books and board game plays.
 - The site's name and subtitle are `SITE_NAME` and `SUBTITLE` near the top of `tools/build.py`.
 - `tools/`: the scripts that build the site.
 - `site/`: the finished website, rebuilt from scratch every time. Never edit it; it isn't saved to GitHub.
