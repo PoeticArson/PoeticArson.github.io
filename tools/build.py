@@ -6,7 +6,8 @@ site/ is rebuilt from scratch every time, so never edit files there.
 Hand-written pages (tv/, games/, writing/) live in pages/ as a <title> line and the
 page's own content; the header, menu and footer are added here, so they're only
 written once. style.css is copied as it is. The home page, the movie pages (from
-data/*.csv) and the book pages (from data/books/*.txt, see books.py) are generated.
+data/*.csv), the book pages (from data/books/*.txt, see books.py) and the board game pages
+(from data/boardgames/, see boardgames.py) are generated.
 """
 import calendar
 import csv
@@ -23,6 +24,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # books.py sits beside this file
+import boardgames  # noqa: E402
 import books  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +33,8 @@ SITE = ROOT / "site"
 PAGES = ROOT / "pages"
 SITE_NAME = "Poetic Arson"
 SUBTITLE = "My thoughts among the flames"
-SECTIONS = [("Movies", "movies"), ("TV", "tv"), ("Video games", "games"), ("Books", "books"), ("Poetry", "writing")]
+SECTIONS = [("Movies", "movies"), ("TV", "tv"), ("Video games", "games"), ("Board games", "boardgames"),
+            ("Books", "books"), ("Poetry", "writing")]
 FONTS = ("https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700"
          "&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Oleo+Script:wght@700&display=swap")
 EXCERPT_OVER = 1200               # reviews longer than this get an excerpt on month pages
@@ -593,7 +596,7 @@ def build_search(films, viewings, book_index):
     shutil.copy(Path(__file__).parent / "search.js", SITE / "search.js")
     shutil.copy(Path(__file__).parent / "sortable.js", SITE / "sortable.js")
     body = hero("Search") + """
-<p><input id="q" type="search" class="big" placeholder="A film, a book, a director, an author…" aria-label="Search"></p>
+<p><input id="q" type="search" class="big" placeholder="A film, a book, a game, a director…" aria-label="Search"></p>
 <div id="results"></div>
 <script src="search-index.js"></script>
 <script src="search.js"></script>"""
@@ -626,8 +629,9 @@ def main():
     build_all(films)
     build_movies_home(films, viewings)
     book_index, book_summary, reads = books.build(sys.modules[__name__])
+    game_index, game_summary = boardgames.build(sys.modules[__name__])
     build_home(films, viewings, reads)
-    build_search(films, viewings, book_index)
+    build_search(films, viewings, {**book_index, **game_index})
     scored = sum(1 for f in films if f["rating"] and f["rating"].ranked)
     stars = sum(1 for f in films if f["rating"] and not f["rating"].ranked)
     print(f"Built {len(films)} film pages, {len({v['date'][:7] for v in viewings})} journal months, "
@@ -635,6 +639,7 @@ def main():
     print(f"{scored} films scored out of 100 (ranked), {stars} with stars only, "
           f"{len(films) - scored - stars} unrated.")
     print(book_summary)
+    print(game_summary)
 
 
 if __name__ == "__main__":

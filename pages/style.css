@@ -216,6 +216,23 @@ th[aria-sort="ascending"] button.sort::after { content: " \25B2"; }
 .spoiler-text.shown { background: var(--shown); color: inherit; cursor: auto; }
 .spoiler-text.shown a, .spoiler-text.shown i { color: inherit; }
 
+/* ---------- board games. Box covers are shown whole, standing on a common line */
+.boxes { list-style: none; padding: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; }
+.boxes li { font-weight: 700; line-height: 1.35; overflow-wrap: break-word; }
+.boxes a { text-decoration: none; }
+.boxes a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.boxes small { display: block; margin-top: 2px; }
+.box { height: 160px; display: flex; align-items: flex-end; margin-bottom: 8px; }
+.box img { display: block; max-width: 100%; max-height: 160px; outline: 1px solid var(--rule); outline-offset: -1px; }
+.nocover { display: block; width: 120px; height: 150px; background: var(--rule); }
+.score.big { font-size: 64px; }
+.shelf > h2 .score { display: block; }
+.lined > h2 { margin-bottom: 14px; }
+.first > h2 { font: 700 32px/1.15 var(--display); letter-spacing: -.02em; }
+.playnote { margin-top: 6px; max-width: 760px; font-weight: 400; font-size: 16px; line-height: 1.6; }
+.playnote p + p { margin-top: 8px; }
+.credit { margin-top: 44px; font: 500 15px/1.4 var(--label); }
+
 /* ---------- home page */
 .tagline { font: 500 21px/1.45 var(--label); margin-bottom: 20px; }
 .lead { grid-template-areas: "title badge" "meta badge" "text badge"; grid-template-rows: auto auto 1fr; padding-bottom: 38px; }

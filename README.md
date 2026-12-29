@@ -3,6 +3,7 @@
 - `data/viewings.csv`: one row per viewing (date, title, year, rewatch, stars, score out of 100, review).
 - `data/films.csv`: one row per film (title, year, director, stars, score out of 100, Letterboxd link, TMDb id).
 - `data/books/`: one text file per book or comic (see "Books" below).
+- `data/boardgames/`: board game plays, games and covers (see "Board games" below).
 - `pages/`: hand-written pages. Edit these freely: `style.css` (the look of every page), and the TV, games and writing sections.
   Each page is a `<title>…</title>` line followed by its own content; the header, menu and footer are added when the site is built.
   The home page is made automatically from your latest reviews, films and books.
@@ -113,3 +114,26 @@ Tools (each only fills in or adds, never changes what's there):
   have one yet into `data/books/covers/` (shrunk to 600px tall) and writes the match as a `calibre:` line.
   It matches by title and author, so check what it prints; fix a wrong match by changing the `calibre:` number.
   A cover in `data/books/covers/` is used before the Open Library one. Commit the new .jpg files.
+
+## Board games
+
+Log plays in BG Stats as usual. To update the site, export from BG Stats, then:
+
+1. `py -I -X utf8 tools/import_bgstats.py "path\to\BGStatsExport.json"` (add `--dry-run` to only see the totals).
+   It rewrites `plays.csv` and `games.csv` in `data/boardgames/` from the export.
+2. `py -I -X utf8 tools/covers_from_bgg.py "path\to\BGStatsExport.json"` downloads covers for games that don't have one.
+3. Commit the changes in `data/boardgames/` and push.
+
+- **Never commit the export.** It lists who you played with and where. The import takes only the date, game,
+  number of players, whether you won, length and your note.
+- **Notes** keep first names. A full name is cut to the first name. A note that uses a player's last name by itself,
+  or their BoardGameGeek username, is left out and listed, so you can reword it in BG Stats and import again.
+  Your own name becomes "Me", and a sentence with "my birthday" in it is dropped.
+- **Reviews** are your BoardGameGeek comments, as dated entries (`August 2022 | 10 plays | 9/10 | text`).
+  Ratings stay out of 10.
+- Every note shows on its game's page. The monthly journal shows only notes with a line of 40 characters or more.
+- `bgg_extras.csv`: ratings, reviews and owned games that BoardGameGeek has but the export leaves out. Edit by hand.
+- `top_ten.txt`: your top ten, one BoardGameGeek id per line, best first. Edit by hand.
+- `covers/`: box covers, named by BoardGameGeek id (`198953.jpg`). Swap one to change it. To leave a game without one, delete it
+  and add its id to `no_cover.txt`.
+- To change how a title reads, edit it in `games.csv`; later imports keep it.

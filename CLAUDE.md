@@ -85,6 +85,19 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   `cover:` id. `calibre: none` = don't use Calibre's cover (owner rejected those for Merchant of Venice,
   Romeo and Juliet, Tom Sawyer); `cover: none` = no cover at all. ISBNs in Calibre are unreliable.
 
+## Board games section (first build, Dec 2026)
+- `tools/boardgames.py` (called by build.py) builds `boardgames/` from `data/boardgames/`; `tools/import_bgstats.py`
+  fills that from a BG Stats export. README has the file details. The section leads with the play journal.
+- Privacy: the public repo holds only date, game, player count, own win, length and note. Never commit the export, player
+  list or locations. Notes are on and first names in them are fine (owner's decision); last names and opponents'
+  usernames are not, so the importer holds those notes back.
+- Starbursts hold play or game counts. Ratings are whole numbers out of 10, never converted. Wins are shown.
+- "New to me" uses BG Stats' own newPlayer mark (the log only starts in January 2020). Say "No logged plays", not "unplayed".
+- BG Stats marks some standalone games as expansions and omits some BGG entries; `bgg_extras.csv` covers both.
+  Checked against BGG 2026-12-28: 158 owned, 156 rated.
+- Covers are shown whole on a common baseline, credited to BoardGameGeek. BGG blocks automated reading of the plays
+  page: don't work around it.
+
 ## Data and sync
 - `data/viewings.csv`: date, title, year, rewatch, stars, score, spoilers, review, letterboxd_entry,
   letterboxd_id. `data/films.csv`: title, year, director, stars, score, letterboxd, tmdb_id.

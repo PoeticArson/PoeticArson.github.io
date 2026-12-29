@@ -10,3 +10,6 @@ data/*.backup.csv
 data/tmdb_check.txt
 __pycache__/
 .claude/
+
+# BG Stats exports name other people
+BGStatsExport*.json

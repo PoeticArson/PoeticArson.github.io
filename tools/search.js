@@ -46,7 +46,7 @@
     var m = ["January", "February", "March", "April", "May", "June", "July",
              "August", "September", "October", "November", "December"];
     var p = d.split("-");
-    return m[+p[1] - 1] + " " + +p[2] + ", " + p[0];
+    return m[+p[1] - 1] + " " + (p[2] ? +p[2] + ", " : "") + p[0];
   }
 
   var films = idx.films.map(function (f) {
@@ -84,6 +84,17 @@
   // Book reviews and journal entries: [book slug, anchor, date, text]
   entries = entries.concat((idx.bookEntries || []).map(function (e) {
     return { book: e[0], anchor: e[1], date: e[2], text: e[3], nText: norm(e[3]) };
+  }));
+  // Board games: [title, designer(s), slug, rating out of 10 or "", year published, plays]
+  var games = (idx.games || []).map(function (g) {
+    return { title: g[0], people: g[1], slug: g[2], rating: g[3], year: g[4], plays: g[5],
+             nTitle: norm(g[0]), nPeople: norm(g[1]) };
+  });
+  var gameSlug = {};
+  games.forEach(function (g) { gameSlug[g.slug] = g; });
+  // Board game reviews and play notes: [game slug, anchor, date, text]
+  entries = entries.concat((idx.gameEntries || []).map(function (e) {
+    return { game: e[0], anchor: e[1], date: e[2], text: e[3], nText: norm(e[3]) };
   }));
   function starsHtml(n) {
     return "<span class=\"bstars\" role=\"img\" aria-label=\"" + n + " out of 5 stars\">" +
@@ -127,6 +138,15 @@
     var am = authors.filter(function (a) { return findAll(a.nName, q).length; });
     am.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
 
+    var gm = games.filter(function (g) {
+      return findAll(g.nTitle, q).length || findAll(g.nPeople, q).length || g.year === q;
+    });
+    gm.sort(function (a, b) {
+      var ra = a.nTitle === q ? 0 : a.nTitle.indexOf(q) === 0 ? 1 : 2;
+      var rb = b.nTitle === q ? 0 : b.nTitle.indexOf(q) === 0 ? 1 : 2;
+      return ra - rb || b.plays - a.plays || (a.title < b.title ? -1 : 1);
+    });
+
     var dm = directors.filter(function (d) { return findAll(d.nName, q).length; });
     dm.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
 
@@ -167,6 +187,16 @@
       });
       html += "</ul>";
     }
+    if (gm.length) {
+      html += "<h2>Board games <span class=\"muted\">(" + gm.length + ")</span></h2><ul class=\"film-hits\">";
+      gm.slice(0, 100).forEach(function (g) {
+        html += "<li><a href=\"boardgames/games/" + g.slug + ".html\">" + highlight(g.title, q) + "</a> " +
+          "<span class=\"muted\">" + (g.year > 1900 ? "(" + g.year + ")" : "") + (g.people ? " · " + highlight(g.people, q) : "") +
+          (g.plays ? " · " + g.plays + (g.plays === 1 ? " play" : " plays") : "") + "</span>" +
+          (g.rating !== "" ? " · <span class=\"score\">" + g.rating + "</span>" : "") + "</li>";
+      });
+      html += "</ul>";
+    }
     if (mentions.length) {
       html += "<h2>Mentioned in my writing <span class=\"muted\">(" + mentions.length + ")</span></h2>";
       mentions.slice(0, 150).forEach(function (m) {
@@ -176,6 +206,13 @@
           html += "<article class=\"hit\"><h3><a href=\"books/titles/" + b.slug + ".html#" + m.e.anchor + "\">" +
             esc(b.title) + "</a> <span class=\"muted\">" + (b.author ? esc(b.author) : "book") +
             (m.e.date ? " · " + niceDate(m.e.date) : "") + many + "</span></h3><p>" +
+            snippet(m.e.text, q, m.at) + "</p></article>";
+          return;
+        }
+        if (m.e.game) {
+          var g = gameSlug[m.e.game];
+          html += "<article class=\"hit\"><h3><a href=\"boardgames/games/" + g.slug + ".html#" + m.e.anchor + "\">" +
+            esc(g.title) + "</a> <span class=\"muted\">board game · " + niceDate(m.e.date) + many + "</span></h3><p>" +
             snippet(m.e.text, q, m.at) + "</p></article>";
           return;
         }
