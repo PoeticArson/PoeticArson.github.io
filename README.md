@@ -27,10 +27,10 @@ What the nightly sync handles, for your 10 most recent diary entries (Letterboxd
 
 What it doesn't handle:
 - entries you delete on Letterboxd (delete the row in `data/viewings.csv`),
-- edits to entries older than your newest 10. Make the same change in `data/viewings.csv` (a full export won't bring it in:
+- edits to entries older than your newest 10. Use "Fix an older review" on the Write page, or edit `data/viewings.csv` (a full export won't bring it in:
   it only adds missing viewings).
 
-Run it now instead of waiting: GitHub repository > Actions > "Build and publish site" > Run workflow.
+Run it now instead of waiting: "Sync now" on the Write page, or GitHub repository > Actions > "Build and publish site" > Run workflow.
 Tick "dry run" to only see what would change. If a nightly run fails, GitHub emails you.
 GitHub pauses nightly runs after 60 days without any repository activity; it emails you, and one click re-enables it.
 
@@ -62,8 +62,8 @@ It runs in the visitor's browser from `search-index.js`, which every build regen
 
 ## The Write page
 
-https://poeticarson.github.io/write/ adds and updates books and comics, and brings in board game plays, from a phone or PC, without editing files.
-Nothing on the site links to it, so bookmark it or add it to your home screen. Movies still come from Letterboxd.
+https://poeticarson.github.io/write/ adds and updates books and comics, fixes movie reviews, and brings in board game plays, from a phone or PC, without editing files.
+Nothing on the site links to it, so bookmark it or add it to your home screen. New viewings still come from Letterboxd.
 
 **Once, to set up:** open the page and follow its four steps. You make a key on GitHub that only works on this repository,
 and paste it in. Do the paste on each device you write from, and let the browser save it as a password.
@@ -77,7 +77,10 @@ and paste it in. Do the paste on each device you write from, and let the browser
 - **Board games**: export all your data from BG Stats, press "Update from BG Stats" and choose the file. It's read on your device and never
   uploaded. You see every new and changed play, with its note, before you press Publish. Plays that are on the site but not in the
   export are only removed if you tick the box. For a new game's cover, save the BoardGameGeek picture it shows you and choose it there.
-- It can't delete a book or change a cover file of your own: delete the file on GitHub, or see the Calibre tool below.
+- **Movies**: "Sync now" reads Letterboxd right away instead of waiting for the night. "Fix an older review" edits a viewing's review, score,
+  stars, date, rewatch and spoiler mark on your site (Letterboxd isn't changed). Your newest 10 entries aren't offered, because
+  the sync would undo it: edit those on Letterboxd, then press Sync now.
+- It can't delete a book or viewing, or change a cover file of your own: delete the file on GitHub, or see the Calibre tool below.
 
 **The key** lasts a year. When it stops working, the page says so and shows the steps again; your drafts stay. Anyone with the key could
 change the site's files, so only use it on your own devices. Lost a device? Delete the key at GitHub > Settings > Developer settings >

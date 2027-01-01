@@ -8,33 +8,6 @@ const BGStats = (() => {
   // Players' last names that are also ordinary words or first names in the notes
   const NOT_LAST_NAMES = new Set(["player", "king", "early", "peoples"]);
 
-  // ---------------------------------------------------------------- csv, written the way Python writes it
-
-  function readCsv(text) {
-    const rows = [];
-    let row = [], cell = "", quoted = false;
-    text = text.replace(/^\uFEFF/, "");
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (quoted) {
-        if (c !== '"') cell += c;
-        else if (text[i + 1] === '"') { cell += c; i++; }
-        else quoted = false;
-      } else if (c === '"') quoted = true;
-      else if (c === ",") { row.push(cell); cell = ""; }
-      else if (c === "\n" || c === "\r") {
-        if (c === "\r" && text[i + 1] === "\n") i++;
-        row.push(cell); rows.push(row); row = []; cell = "";
-      } else cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    const [fields, ...rest] = rows.filter(r => r.length > 1 || r[0]);
-    return rest.map(r => Object.fromEntries(fields.map((f, i) => [f, r[i] || ""])));
-  }
-
-  const cellText = v => /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-  const writeCsv = (fields, rows) => "\uFEFF" + [fields, ...rows.map(r => fields.map(f => r[f]))].map(r => r.map(cellText).join(",") + "\n").join("");
-
   // ---------------------------------------------------------------- names
 
   const whole = w => new RegExp(`(?<![\\p{L}\\p{N}_])${w.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
@@ -138,6 +111,5 @@ const BGStats = (() => {
       changed: now.filter(r => old.has(r.id) && GAME_FIELDS.some(f => old.get(r.id)[f] !== r[f])).map(r => [old.get(r.id), r]) };
   }
 
-  return { PLAY_FIELDS, GAME_FIELDS, readCsv, writeCsv, open, convert, comparePlays, compareGames };
+  return { PLAY_FIELDS, GAME_FIELDS, open, convert, comparePlays, compareGames };
 })();
-if (typeof module !== "undefined") module.exports = BGStats;

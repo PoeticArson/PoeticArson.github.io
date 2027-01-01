@@ -4,6 +4,7 @@
 # - Every night: read the Letterboxd RSS feed; if anything changed, save the
 #   updated data to the repository, then build and publish. If nothing changed,
 #   stop there.
+# - From the Write page's "Sync now" button: the same as the nightly sync.
 # - By hand (Actions tab > "Build and publish site" > Run workflow): sync and
 #   publish. Tick "dry run" to only see what the sync would change.
 name: Build and publish site
@@ -17,6 +18,8 @@ on:
     # 02:17, 04:17 and 06:17 UTC = 8:17 p.m., 10:17 p.m. and 12:17 a.m. Central (an hour later during
     # daylight saving). A run that finds nothing new stops after the sync step.
     - cron: "17 2,4,6 * * *"
+  repository_dispatch:      # the Write page's "Sync now" button (pages/write/movies.js)
+    types: [sync-letterboxd]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -57,7 +60,7 @@ jobs:
 
   build:
     needs: sync
-    # push: always build. Nightly: only if the sync changed something.
+    # push: always build. Nightly and Sync now: only if the sync changed something.
     # By hand: build unless it was a dry run.
     if: >-
       always() && (

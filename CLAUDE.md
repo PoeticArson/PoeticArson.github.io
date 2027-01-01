@@ -86,7 +86,7 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   Romeo and Juliet, Tom Sawyer); `cover: none` = no cover at all. ISBNs in Calibre are unreliable.
 
 ## Write page (`pages/write/`, first build Dec 2026)
-- The owner's form for adding and editing books and comics, and importing board game plays, without Claude. Static page: reads `data/books/` in one GraphQL
+- The owner's form for adding and editing books and comics, fixing movie reviews, and importing board game plays, without Claude. Static page: reads `data/books/` in one GraphQL
   call, saves with GitHub's contents API. `bookfile.js` is the format, `write.js` the page. No server, no dependencies.
 - `bookfile.js` repeats the rules in `parse_file()` and `text_html()` (tools/books.py) and `slugify()` (build.py): change them together.
   An unchanged file must come back byte for byte, and the page must never save something the build refuses or reads differently.
@@ -97,7 +97,11 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   CSVs (LF line ends); change them together and compare on a real export. The export names other people: never store, send or
   log it, or commit one as test data. Plays, games and covers go in one commit (git data API, never forced).
   BGG's image server sends no CORS header, so the page can't copy covers itself: the owner saves the picture and chooses it.
-- Not linked from the site. Agreed next step: "Sync now" and editing older reviews for movies. New sections get a form here when they're built.
+- Movies: `movies.js` (screen) and `filmlog.js` (rules). "Sync now" sends a `repository_dispatch` (`sync-letterboxd`) that deploy.yml
+  listens for, because that needs only the key's Contents permission; starting the workflow directly would need Actions too.
+  Only viewings outside the newest 10 can be edited, since the sync restores those. `viewings.csv` has mixed line endings:
+  replace the one record (`csv.js` gives its position), never rewrite the file. The score column and the `{85}` marker change together.
+- Not linked from the site. New sections get a form here when they're built.
 
 ## Board games section (first build, Dec 2026)
 - `tools/boardgames.py` (called by build.py) builds `boardgames/` from `data/boardgames/`; `tools/import_bgstats.py`

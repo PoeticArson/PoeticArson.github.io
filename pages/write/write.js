@@ -1,7 +1,7 @@
 /* The Write page: add and update books from a phone or a PC, without editing files by hand.
    It reads and saves data/books/*.txt through GitHub, with a key that only the owner has. The key and any
    unpublished drafts stay in this browser. bookfile.js knows the file format; this file is the page.
-   games.js adds the board games part. */
+   games.js adds the board games part and movies.js the movies part. */
 "use strict";
 (() => {
   const OWNER = "PoeticArson", REPO = "PoeticArson.github.io", BRANCH = "main", FOLDER = "data/books";
@@ -59,18 +59,22 @@
     get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch { return null; } },
     set(k, v, keep = true) { try { (keep ? localStorage : sessionStorage).setItem(k, v); return true; } catch { return false; } },
     drop(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* nothing stored */ } },
-    drafts() {
+    list(prefix) {
       try {
-        return Object.keys(localStorage).filter(k => k.startsWith(DRAFT)).map(k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })
-          .filter(d => d && d.book).sort((a, b) => b.saved - a.saved);
+        return Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })
+          .filter(Boolean).sort((a, b) => b.saved - a.saved);
       } catch { return []; }
     },
+    drafts() { return this.list(DRAFT).filter(d => d.book); },
     draft(id) { return this.drafts().find(d => d.id === id); },
   };
 
   function changed() {
     draft.saved = Date.now();
-    const ok = store.set(DRAFT + draft.id, JSON.stringify(draft));
+    saved(store.set(DRAFT + draft.id, JSON.stringify(draft)));
+  }
+
+  function saved(ok) {
     const note = document.getElementById("saved");
     if (note) note.textContent = ok ? "Draft saved on this device." : "This browser isn't letting the page keep a draft. Publish before you leave.";
   }
@@ -114,6 +118,41 @@
     ownCovers = new Set(((repo.covers || {}).entries || []).filter(e => e.name.endsWith(".jpg")).map(e => e.name.slice(0, -4)));
   }
 
+  /* GitHub's public information about the site, asked for without the key */
+  async function look(path) {
+    const r = await fetch(`${API}/repos/${OWNER}/${REPO}${path}`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Problem("GitHub didn't answer.", r.status);
+    return r.json();
+  }
+
+  const toBase64 = blob => new Promise((done, failed) => {
+    const r = new FileReader();
+    r.onload = () => done(r.result.slice(r.result.indexOf(",") + 1));
+    r.onerror = failed;
+    r.readAsDataURL(blob);
+  });
+
+  /* Saves several files ([path, blob] pairs) as one commit on top of `live` ({ head, tree }), and returns its id.
+     If something else was saved in the meantime, `refresh` reads GitHub again and returns the new { head, tree },
+     or null if these files themselves have changed; then nothing is saved and this returns null. */
+  async function commit(live, refresh, files, message) {
+    const post = (path, body, method = "POST") => github(`/repos/${OWNER}/${REPO}/git${path}`, { method, body: JSON.stringify(body) });
+    const tree = [];
+    for (const [path, blob] of files) {
+      const { sha } = await post("/blobs", { content: await toBase64(blob), encoding: "base64" });
+      tree.push({ path, mode: "100644", type: "blob", sha });
+    }
+    for (let tries = 0; live; tries++) {
+      const made = await post("/trees", { base_tree: live.tree, tree });
+      const c = await post("/commits", { message, tree: made.sha, parents: [live.head], author: AUTHOR, committer: AUTHOR });
+      try { await post(`/refs/heads/${BRANCH}`, { sha: c.sha, force: false }, "PATCH"); return c.sha; } catch (err) {
+        if ((err.status !== 422 && err.status !== 409) || tries > 2) throw err;
+        live = await refresh();
+      }
+    }
+    return null;
+  }
+
   const base64 = text => { let s = ""; for (const b of new TextEncoder().encode(text)) s += String.fromCharCode(b); return btoa(s); };
 
   // ---------------------------------------------------------------- the key
@@ -154,7 +193,7 @@
           el("span", { className: "hint" }, "If your browser offers to save it as a password, say yes: that's the easy way back if this device forgets it.")),
         el("label", { className: "check" }, keep, "Remember it on this device"),
         trouble, el("div", { className: "acts" }, go)),
-      store.drafts().length ? el("p", {}, "Your unpublished drafts are still here. They'll be waiting once the key works.") : null);
+      store.drafts().length || store.list("write.film.").length ? el("p", {}, "Your unpublished drafts are still here. They'll be waiting once the key works.") : null);
   }
 
   // ---------------------------------------------------------------- first screen
@@ -162,6 +201,7 @@
   function home(message) {
     draft = null;
     games.leave();
+    movies.leave();
     troubles = [];
     const results = el("div", { "aria-live": "polite" });
     const box = el("input", { type: "search", autocomplete: "off", enterKeyHint: "search" });
@@ -207,6 +247,7 @@
         el("form", { onsubmit: search }, el("label", { className: "field" }, el("span", { className: "name" }, "Title or author"), box),
           el("div", { className: "acts field" }, look, byHand())),
         results),
+      movies.section(),
       games.section(),
       now.length ? el("section", {}, el("h2", {}, "Reading now"), el("ul", { className: "found" }, now.map(([slug]) => bookRow(slug)))) : null,
       el("section", {}, el("h2", {}, "This device"),
@@ -335,16 +376,16 @@
       bad ? el("span", { className: "problem" }, bad) : null);
   }
 
-  function stars(at, meta) {
+  function stars(at, now, update) {
     const on = el("span", { className: "bstars-on", "aria-hidden": "true" }, "★★★★★"), says = el("span", { "aria-live": "polite" }), bad = trouble(at);
     const none = button("Clear", () => pick(""), "plain");
     const paint = () => {
-      const v = get(meta, "rating");
+      const v = now;
       on.style.width = `${(parseFloat(v) || 0) * 20}%`;
       says.textContent = v ? `${parseFloat(v)} out of 5` : "No rating";
       none.hidden = !v;
     };
-    const pick = v => { set(meta, "rating", v); paint(); changed(); };
+    const pick = v => { now = v; paint(); update(v); };
     const halves = Array.from({ length: 10 }, (_, i) => String((i + 1) / 2));
     paint();
     return el("fieldset", { className: "field" }, el("legend", {}, "Stars"), el("div", { className: "stars-in" },
@@ -353,18 +394,25 @@
       says, none), el("span", { className: "hint" }, "Tap the left side of a star for a half."), bad ? el("span", { className: "problem" }, bad) : null);
   }
 
-  /* A writing box with buttons for the few kinds of formatting the site understands, and a preview. */
-  function writing(at, name, value, update, hint) {
-    const area = el("textarea", { value, rows: 9, oninput: () => { update(area.value); changed(); } });
+  const BOOK_TOOLS = [["Italic", "<i>", "</i>"], ["Bold", "<b>", "</b>"], ["Quote"], ["Spoiler", "<spoiler>", "</spoiler>"]];
+
+  /* A writing box with buttons for the few kinds of formatting the site understands, and a preview.
+     A tool is [label, before, after]; one with only a label puts "> " before each line, as books do for a quotation. */
+  function writing(at, name, value, update, hint, { html = BookFile.html, tools: kinds = BOOK_TOOLS } = {}) {
+    const area = el("textarea", { value, rows: 9, oninput: () => update(area.value) });
     const shown = el("div", { className: "shown text", hidden: true });
-    const put = text => { area.focus(); if (!document.execCommand("insertText", false, text)) area.setRangeText(text, area.selectionStart, area.selectionEnd, "end"); update(area.value); changed(); };
+    const put = text => { area.focus(); if (!document.execCommand("insertText", false, text)) area.setRangeText(text, area.selectionStart, area.selectionEnd, "end"); update(area.value); };
     const wrap = (open, close) => () => {
       let { selectionStart: a, selectionEnd: b } = area;
+      if (close === "</blockquote>") {        // a quotation is always whole paragraphs
+        a = area.value.lastIndexOf("\n", a - 1) + 1;
+        b = area.value.indexOf("\n", b) < 0 ? area.value.length : area.value.indexOf("\n", b);
+      }
       while (b > a && /\s/.test(area.value[b - 1])) b--;
       while (a < b && /\s/.test(area.value[a])) a++;
       area.setSelectionRange(a, b);
       const text = area.value.slice(a, b);
-      put(close === "</spoiler>" ? open + text + close : text.split("\n").map(l => l.trim() || !text ? open + l + close : l).join("\n"));
+      put(close === "</spoiler>" || close === "</blockquote>" ? open + text + close : text.split("\n").map(l => l.trim() || !text ? open + l + close : l).join("\n"));
       if (!text) area.setSelectionRange(a + open.length, a + open.length);
     };
     const quote = () => {
@@ -372,10 +420,10 @@
       area.setSelectionRange(a, b);
       put(area.value.slice(a, b).split("\n").map(l => l.trim() || a === b ? "> " + l : l).join("\n"));
     };
-    const tools = [button("Italic", wrap("<i>", "</i>")), button("Bold", wrap("<b>", "</b>")), button("Quote", quote), button("Spoiler", wrap("<spoiler>", "</spoiler>"))];
+    const tools = kinds.map(([label, open, close]) => button(label, open ? wrap(open, close) : quote));
     const preview = button("Preview", () => {
       const on = shown.hidden;
-      shown.innerHTML = BookFile.html(area.value) || "<p>Nothing written yet.</p>";   // everything but the allowed tags is escaped
+      shown.innerHTML = html(area.value) || "<p>Nothing written yet.</p>";   // everything but the allowed tags is escaped
       shown.querySelectorAll(".spoiler-text").forEach(s => s.addEventListener("click", () => s.classList.add("shown")));
       shown.hidden = !on; area.hidden = on;
       tools.forEach(t => { t.disabled = on; });
@@ -438,6 +486,7 @@
     const setReview = text => {
       const b = r.blocks.find(x => x.type === "review");
       if (b) b.text = text; else r.blocks.push({ type: "review", date: "", label: "", text });
+      changed();
     };
     const spoils = el("input", { type: "checkbox", checked: ["yes", "y", "true", "1"].includes(get(m, "spoilers").toLowerCase()),
       onchange: () => { set(m, "spoilers", spoils.checked ? "yes" : ""); changed(); } });
@@ -461,7 +510,7 @@
       has("entries") ? [entries.length ? el("h3", {}, "Journal entries") : null, entries.map(([b, j]) => el("div", { className: "one" }, entryFields(i, b, j),
         button("Remove this entry", () => { if (!b.text.trim() || confirm("Remove this journal entry?")) { r.blocks.splice(r.blocks.indexOf(b), 1); redraw(); } }, "plain"))),
         el("div", { className: "acts field" }, button("Add a journal entry", () => { addEntry(r); redraw(); }))] : null,
-      has("review") && (over || get(m, "rating")) ? stars(at("rating"), m) : null,
+      has("review") && (over || get(m, "rating")) ? stars(at("rating"), get(m, "rating"), v => { set(m, "rating", v); changed(); }) : null,
       has("review") && (over || review) ? [writing(at("review"), "Review", review ? review.text : "", setReview, "Each line is its own paragraph. Leave it empty for a rating only."),
         el("label", { className: "check" }, spoils, "The whole review contains spoilers")] : null,
     ];
@@ -474,7 +523,7 @@
     const example = { ebook: "like 45%", audiobook: "like 45% or 3 hours" }[how] || "like p. 80 or 45%";   // any text is fine
     const place = el("input", { type: "text", className: "short", value: b.label, placeholder: example, oninput: () => { b.label = place.value; changed(); } });
     return [el("div", { className: "pairs" }, field(key + ".date", "Date", date), field(key + ".label", "How far in (optional)", place)),
-      writing(key, "What you're thinking", b.text, text => { b.text = text; })];
+      writing(key, "What you're thinking", b.text, text => { b.text = text; changed(); })];
   }
 
   function bookFields() {
@@ -666,7 +715,9 @@
     tell(late);
   }
 
-  const games = BoardGames({ OWNER, REPO, BRANCH, AUTHOR, Problem, el, button, link, show, github, setup, watch });
+  const shared = { OWNER, REPO, BRANCH, Problem, el, button, link, show, github, commit, look, setup, watch, home, store, saved, today, fold, field, stars, writing, tell,
+    notice: () => notice, trouble: list => { troubles = list; } };
+  const games = BoardGames(shared), movies = Movies(shared);
 
   // ---------------------------------------------------------------- start
 

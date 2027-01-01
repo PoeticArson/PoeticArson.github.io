@@ -32,8 +32,8 @@ const BoardGames = w => {
     const reply = await w.github("/graphql", { method: "POST", body: JSON.stringify({ query }) }), r = reply.data && reply.data.repository;
     if (!r || !r.ref || !r.plays || !r.games || [r.plays, r.games, r.extras].some(f => f && (f.isTruncated || f.text === null)))
       throw new w.Problem("GitHub didn't send all of the board game data. Try again in a few minutes.");
-    live = { head: r.ref.target.oid, tree: r.ref.target.tree.oid, plays: BGStats.readCsv(r.plays.text), games: BGStats.readCsv(r.games.text),
-      extras: r.extras ? BGStats.readCsv(r.extras.text) : [], ids: [r.plays.oid, r.games.oid, r.extras && r.extras.oid].join(),
+    live = { head: r.ref.target.oid, tree: r.ref.target.tree.oid, plays: Csv.read(r.plays.text), games: Csv.read(r.games.text),
+      extras: r.extras ? Csv.read(r.extras.text) : [], ids: [r.plays.oid, r.games.oid, r.extras && r.extras.oid].join(),
       covers: new Set(((r.covers || {}).entries || []).map(e => e.name.replace(/\.\w+$/, ""))), skip: new Set(r.skip ? r.skip.text.split(/\s+/) : []) };
   }
 
@@ -144,7 +144,7 @@ const BoardGames = w => {
 
   function ready() {
     const go = document.getElementById("publish");
-    if (go) go.disabled = busy || !(result.changed || pictures.size) || (result.playDiff.gone.length > 0 && !sure);
+    if (go && result) go.disabled = busy || !(result.changed || pictures.size) || (result.playDiff.gone.length > 0 && !sure);
   }
 
   function review(message) {
@@ -175,32 +175,11 @@ const BoardGames = w => {
 
   // ---------------------------------------------------------------- publishing
 
-  const toBase64 = blob => new Promise((done, failed) => {
-    const r = new FileReader();
-    r.onload = () => done(r.result.slice(r.result.indexOf(",") + 1));
-    r.onerror = failed;
-    r.readAsDataURL(blob);
-  });
-
-  /* Everything goes in one commit, so the site never has plays without their games. */
-  async function commit(files, message) {
-    const at = `/repos/${w.OWNER}/${w.REPO}/git`, post = (path, body, method = "POST") => w.github(at + path, { method, body: JSON.stringify(body) });
-    const tree = [];
-    for (const [path, blob] of files) {
-      const { sha } = await post("/blobs", { content: await toBase64(blob), encoding: "base64" });
-      tree.push({ path: `${FOLDER}/${path}`, mode: "100644", type: "blob", sha });
-    }
-    for (let tries = 0; ; tries++) {
-      const made = await post("/trees", { base_tree: live.tree, tree });
-      const c = await post("/commits", { message, tree: made.sha, parents: [live.head], author: w.AUTHOR, committer: w.AUTHOR });
-      try { await post(`/refs/heads/${w.BRANCH}`, { sha: c.sha, force: false }, "PATCH"); return c.sha; } catch (err) {
-        // Something else was saved in the meantime (the nightly sync, a book). Build on top of it, unless it was board games.
-        if ((err.status !== 422 && err.status !== 409) || tries > 2) throw err;
-        const ids = live.ids;
-        await load();
-        if (live.ids !== ids) return null;
-      }
-    }
+  /* If something else was saved in the meantime (the nightly sync, a book), build on top of it, unless it was board games. */
+  async function refresh() {
+    const ids = live.ids;
+    await load();
+    return live.ids === ids ? live : null;
   }
 
   async function publish() {
@@ -212,10 +191,10 @@ const BoardGames = w => {
     try {
       await load();
       if (live.ids === ids) {
-        const files = [...pictures].map(([id, p]) => [`covers/${id}.jpg`, p.blob]);
-        if (result.changed) files.push(["plays.csv", new Blob([BGStats.writeCsv(BGStats.PLAY_FIELDS, result.plays)])], ["games.csv", new Blob([BGStats.writeCsv(BGStats.GAME_FIELDS, result.games)])]);
+        const files = [...pictures].map(([id, p]) => [`${FOLDER}/covers/${id}.jpg`, p.blob]);
+        if (result.changed) files.push([`${FOLDER}/plays.csv`, new Blob([Csv.write(BGStats.PLAY_FIELDS, result.plays)])], [`${FOLDER}/games.csv`, new Blob([Csv.write(BGStats.GAME_FIELDS, result.games)])]);
         const n = result.playDiff.added.length;
-        const sha = await commit(files, `Board games: ${n ? plural(n, "new play") : result.changed ? "update from BG Stats" : plural(pictures.size, "cover")}`);
+        const sha = await w.commit(live, refresh, files, `Board games: ${n ? plural(n, "new play") : result.changed ? "update from BG Stats" : plural(pictures.size, "cover")}`);
         if (sha) return done(sha);
       }
       // The files changed since this was worked out. If they now match, an earlier try got through without its answer.

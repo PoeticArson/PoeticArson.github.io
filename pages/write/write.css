@@ -85,6 +85,7 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 .changes { list-style: none; margin: 0; padding: 0; }
 .changes li { padding: 12px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
 .changes b { display: block; font: 700 20px/1.25 var(--label); }
+.changes .acts { margin-top: 9px; gap: 8px; }
 .changes .hint { display: block; color: var(--muted); font-size: 16px; }
 .changes .said { margin-top: 6px; font: 16px/1.6 var(--body); white-space: pre-line; }
 #write .changes + details, #write .notice details { margin-top: 0; }
