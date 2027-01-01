@@ -1,6 +1,7 @@
 /* The Write page: add and update books from a phone or a PC, without editing files by hand.
    It reads and saves data/books/*.txt through GitHub, with a key that only the owner has. The key and any
-   unpublished drafts stay in this browser. bookfile.js knows the file format; this file is the page. */
+   unpublished drafts stay in this browser. bookfile.js knows the file format; this file is the page.
+   games.js adds the board games part. */
 "use strict";
 (() => {
   const OWNER = "PoeticArson", REPO = "PoeticArson.github.io", BRANCH = "main", FOLDER = "data/books";
@@ -160,6 +161,7 @@
 
   function home(message) {
     draft = null;
+    games.leave();
     troubles = [];
     const results = el("div", { "aria-live": "polite" });
     const box = el("input", { type: "search", autocomplete: "off", enterKeyHint: "search" });
@@ -205,6 +207,7 @@
         el("form", { onsubmit: search }, el("label", { className: "field" }, el("span", { className: "name" }, "Title or author"), box),
           el("div", { className: "acts field" }, look, byHand())),
         results),
+      games.section(),
       now.length ? el("section", {}, el("h2", {}, "Reading now"), el("ul", { className: "found" }, now.map(([slug]) => bookRow(slug)))) : null,
       el("section", {}, el("h2", {}, "This device"),
         button("Forget my key on this device", () => { store.drop(KEY); library = {}; setup(); }, "plain")));
@@ -599,7 +602,7 @@
       }
       library[slug] = { text, sha: saved.content.sha, book: BookFile.parse(text) };
       store.drop(DRAFT + d.id);
-      watch(title(book), slug, saved.commit.sha);
+      watch(title(book), `books/titles/${slug}.html`, saved.commit.sha);
       if (draft === d) back(); else if (!draft) home();
     } catch (err) {
       if (draft === d) says.textContent = `${err.message} Your draft is safe on this device.`;
@@ -640,15 +643,15 @@
   }
 
   /* GitHub's public list of builds says when the site has caught up. No key is sent for this. */
-  async function watch(name, slug, commit) {
-    const mine = { text: `${name} is saved. The site is updating, which usually takes a minute or two.` };
-    const page = `../books/titles/${slug}.html?v=${(commit || "").slice(0, 7)}`;
+  async function watch(name, address, commit, is = "is") {
+    const mine = { text: `${name} ${is} saved. The site is updating, which usually takes a minute or two.` };
+    const page = `../${address}?v=${(commit || "").slice(0, 7)}`;
     tell(mine);
-    const late = { text: `${name} is saved. The site should have it in a few minutes.`, label: "See the page", href: page };
+    const late = { text: `${name} ${is} saved. The site should have it in a few minutes.`, label: "See the page", href: page };
     if (!commit) return tell(late);
     for (let i = 0; i < 24; i++) {
       await new Promise(done => setTimeout(done, 15000));
-      if (!notice || !notice.text.startsWith(name)) return;     // something newer was published
+      if (notice !== mine) return;     // something newer was published
       let run;
       try {
         const r = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/runs?head_sha=${commit}`, { cache: "no-store" });
@@ -656,12 +659,14 @@
         run = ((await r.json()).workflow_runs || [])[0];
       } catch { continue; }
       if (!run || run.status !== "completed") continue;
-      if (run.conclusion === "success") return tell({ text: `${name} is live.`, label: "See the page", href: page });
+      if (run.conclusion === "success") return tell({ text: `${name} ${is} live.`, label: "See the page", href: page });
       if (run.conclusion === "cancelled") break;      // a newer update took its place, and includes this one
-      return tell({ text: `${name} is saved, but the site couldn't be rebuilt with it. Visitors still see the version from before.`, label: "See what GitHub says", href: run.html_url });
+      return tell({ text: `${name} ${is} saved, but the site couldn't be rebuilt with it. Visitors still see the version from before.`, label: "See what GitHub says", href: run.html_url });
     }
     tell(late);
   }
+
+  const games = BoardGames({ OWNER, REPO, BRANCH, AUTHOR, Problem, el, button, link, show, github, setup, watch });
 
   // ---------------------------------------------------------------- start
 

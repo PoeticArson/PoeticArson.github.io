@@ -81,6 +81,19 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 #write details { margin-top: 22px; }
 #write summary { min-height: 44px; display: list-item; font-weight: 700; cursor: pointer; padding: 9px 0; }
 
+/* ---------- board games */
+.changes { list-style: none; margin: 0; padding: 0; }
+.changes li { padding: 12px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
+.changes b { display: block; font: 700 20px/1.25 var(--label); }
+.changes .hint { display: block; color: var(--muted); font-size: 16px; }
+.changes .said { margin-top: 6px; font: 16px/1.6 var(--body); white-space: pre-line; }
+#write .changes + details, #write .notice details { margin-top: 0; }
+#write .notice ul { margin: 8px 0; padding-left: 22px; }
+.pickfile { display: block; margin-top: 10px; }
+.pickfile .name { display: block; margin-bottom: 5px; font-weight: 600; }
+#write .found .pickfile input { padding: 6px; font-size: 16px; }
+.found img[src*="geekdo"], .found img[src^="blob:"] { object-fit: contain; object-position: top; height: auto; background: none; }
+
 @media (max-width: 700px) {
   .stars-in .bstars { font-size: clamp(46px, 15vw, 58px); }
   .tools { gap: 5px; }

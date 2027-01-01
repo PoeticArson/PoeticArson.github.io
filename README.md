@@ -62,8 +62,8 @@ It runs in the visitor's browser from `search-index.js`, which every build regen
 
 ## The Write page
 
-https://poeticarson.github.io/write/ adds and updates books and comics from a phone or PC, without editing files.
-Nothing on the site links to it, so bookmark it or add it to your home screen. Movies still come from Letterboxd, and board games from BG Stats.
+https://poeticarson.github.io/write/ adds and updates books and comics, and brings in board game plays, from a phone or PC, without editing files.
+Nothing on the site links to it, so bookmark it or add it to your home screen. Movies still come from Letterboxd.
 
 **Once, to set up:** open the page and follow its four steps. You make a key on GitHub that only works on this repository,
 and paste it in. Do the paste on each device you write from, and let the browser save it as a password.
@@ -74,6 +74,9 @@ and paste it in. Do the paste on each device you write from, and let the browser
 - **Drafts** save on that device as you type and wait under "Not published yet". They don't move between devices.
 - **Publish** saves the book's file to GitHub and the site rebuilds. The page tells you when it's live, or if the build failed.
 - If the book changed somewhere else in the meantime, nothing is replaced: you're asked which version to keep.
+- **Board games**: export all your data from BG Stats, press "Update from BG Stats" and choose the file. It's read on your device and never
+  uploaded. You see every new and changed play, with its note, before you press Publish. Plays that are on the site but not in the
+  export are only removed if you tick the box. For a new game's cover, save the BoardGameGeek picture it shows you and choose it there.
 - It can't delete a book or change a cover file of your own: delete the file on GitHub, or see the Calibre tool below.
 
 **The key** lasts a year. When it stops working, the page says so and shows the steps again; your drafts stay. Anyone with the key could
@@ -139,7 +142,8 @@ Tools (each only fills in or adds, never changes what's there):
 
 ## Board games
 
-Log plays in BG Stats as usual. To update the site, export from BG Stats, then:
+Log plays in BG Stats as usual. To update the site, export from BG Stats and use the Write page (above).
+Or do the same thing on the PC:
 
 1. `py -I -X utf8 tools/import_bgstats.py "path\to\BGStatsExport.json"` (add `--dry-run` to only see the totals).
    It rewrites `plays.csv` and `games.csv` in `data/boardgames/` from the export.
