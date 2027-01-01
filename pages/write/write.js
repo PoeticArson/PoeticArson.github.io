@@ -467,7 +467,9 @@
   function entryFields(i, b, j) {
     const key = `read.${i}.entry.${j}`;
     const date = el("input", { type: "date", value: b.date, max: today(), oninput: () => { b.date = date.value; changed(); } });
-    const place = el("input", { type: "text", className: "short", value: b.label, placeholder: "like p. 80", oninput: () => { b.label = place.value; changed(); } });
+    const how = BookFile.format(get(draft.book.reads[i].meta, "format"), BookFile.isComic(draft.book));
+    const example = { ebook: "like 45%", audiobook: "like 45% or 3 hours" }[how] || "like p. 80 or 45%";   // any text is fine
+    const place = el("input", { type: "text", className: "short", value: b.label, placeholder: example, oninput: () => { b.label = place.value; changed(); } });
     return [el("div", { className: "pairs" }, field(key + ".date", "Date", date), field(key + ".label", "How far in (optional)", place)),
       writing(key, "What you're thinking", b.text, text => { b.text = text; })];
   }
