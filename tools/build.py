@@ -204,8 +204,8 @@ def version(path):
 STYLE_VERSION = version(PAGES / "style.css")
 
 
-def page(rel_root, title, body, section=""):
-    """The frame around every page. `section` is the menu item to mark as current."""
+def page(rel_root, title, body, section="", head=""):
+    """The frame around every page. `section` is the menu item to mark as current; `head` is extra lines for <head>."""
     nav = "".join(f'<a href="{rel_root}{folder}/index.html"{" aria-current=\"true\"" if label == section else ""}>{label}</a>'
                   for label, folder in SECTIONS)
     full_title = SITE_NAME if title == SITE_NAME else f"{title} · {SITE_NAME}"
@@ -214,7 +214,7 @@ def page(rel_root, title, body, section=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark">{head}
 <title>{esc(full_title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -606,17 +606,20 @@ def build_search(films, viewings, book_index):
 
 
 def copy_pages():
-    """The hand-written pages: each file is a <title> line, then the page's own content."""
+    """The hand-written pages: each file is a <title> line, any <meta> lines, then the page's own content."""
     shutil.copytree(PAGES, SITE)
     labels = {folder: label for label, folder in SECTIONS}
     for path in sorted(SITE.rglob("*.html")):
         text = path.read_text(encoding="utf-8")
-        m = re.match(r"\s*<title>(.*?)</title>\s*", text)
+        m = re.match(r"\s*<title>(.*?)</title>\s*((?:<meta [^>]*>\s*)*)", text)
         if not m:
             raise SystemExit(f"pages/{path.relative_to(SITE).as_posix()} should start with a <title>…</title> line")
         parts = path.relative_to(SITE).parts
-        path.write_text(page("../" * (len(parts) - 1), html.unescape(m.group(1)), text[m.end():].rstrip(),
-                             labels.get(parts[0], "")), encoding="utf-8")
+        # Scripts and styles kept beside the page get a version in their address, like style.css
+        body = re.sub(r'((?:src|href)=")([\w-]+\.(?:js|css))(?=")',
+                      lambda f: f"{f[1]}{f[2]}?v={version(path.parent / f[2])}", text[m.end():].rstrip())
+        path.write_text(page("../" * (len(parts) - 1), html.unescape(m.group(1)), body, labels.get(parts[0], ""),
+                             "".join("\n" + line for line in m.group(2).split("\n") if line)), encoding="utf-8")
 
 
 def main():

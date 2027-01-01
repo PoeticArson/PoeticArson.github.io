@@ -85,6 +85,17 @@ Rewatches use the Letterboxd rewatch checkbox (the RSS feed has no tags). Spoile
   `cover:` id. `calibre: none` = don't use Calibre's cover (owner rejected those for Merchant of Venice,
   Romeo and Juliet, Tom Sawyer); `cover: none` = no cover at all. ISBNs in Calibre are unreliable.
 
+## Write page (`pages/write/`, first build Dec 2026)
+- The owner's form for adding and editing books and comics without Claude. Static page: reads `data/books/` in one GraphQL
+  call, saves with GitHub's contents API. `bookfile.js` is the format, `write.js` the page. No server, no dependencies.
+- `bookfile.js` repeats the rules in `parse_file()` and `text_html()` (tools/books.py) and `slugify()` (build.py): change them together.
+  An unchanged file must come back byte for byte, and the page must never save something the build refuses or reads differently.
+- The key is a fine-grained token (this repo, Contents write) kept in the browser only. Never ask for it, print it or commit it.
+  Saves set the noreply author address explicitly. The page has its own Content-Security-Policy in a `<meta>` line.
+- Every save sends the file's sha, so a changed file is never silently replaced. Drafts stay in localStorage.
+- Not linked from the site. Agreed next steps: a BG Stats import that strips names on the device, then "Sync now" and editing
+  older reviews for movies. New sections get a form here when they're built.
+
 ## Board games section (first build, Dec 2026)
 - `tools/boardgames.py` (called by build.py) builds `boardgames/` from `data/boardgames/`; `tools/import_bgstats.py`
   fills that from a BG Stats export. README has the file details. The section leads with the play journal.

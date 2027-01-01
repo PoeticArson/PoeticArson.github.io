@@ -60,10 +60,32 @@ It runs in the visitor's browser from `search-index.js`, which every build regen
 - Only 100-point scores are ranked. Films with only Letterboxd stars show their stars and are listed below every ranked film, under "Star rating only". Films with no rating at all come last.
 - To move a star-only film into the rankings, give it a score: in a new review (`{85}`), or in the film's `score` cell in `films.csv`.
 
+## The Write page
+
+https://poeticarson.github.io/write/ adds and updates books and comics from a phone or PC, without editing files.
+Nothing on the site links to it, so bookmark it or add it to your home screen. Movies still come from Letterboxd, and board games from BG Stats.
+
+**Once, to set up:** open the page and follow its four steps. You make a key on GitHub that only works on this repository,
+and paste it in. Do the paste on each device you write from, and let the browser save it as a password.
+
+- **Add or find a book**: type a title or author. Books already on the site appear as you type. "Look up a new book" searches Open Library
+  and fills in the author, year and cover. "Type in a book" and "Type in a comic" start from a blank form.
+- **Reading now**: "Journal" adds a dated entry, "Finished" takes the date, stars and review, and "Edit" shows everything.
+- **Drafts** save on that device as you type and wait under "Not published yet". They don't move between devices.
+- **Publish** saves the book's file to GitHub and the site rebuilds. The page tells you when it's live, or if the build failed.
+- If the book changed somewhere else in the meantime, nothing is replaced: you're asked which version to keep.
+- It can't delete a book or change a cover file of your own: delete the file on GitHub, or see the Calibre tool below.
+
+**The key** lasts a year. When it stops working, the page says so and shows the steps again; your drafts stay. Anyone with the key could
+change the site's files, so only use it on your own devices. Lost a device? Delete the key at GitHub > Settings > Developer settings >
+Personal access tokens > Fine-grained tokens. Every change is in the repository's history, so it can be undone.
+
+If the page ever breaks, edit the files directly, as below. They're the same files.
+
 ## Books
 
 Goodreads switched off its RSS feeds in October 2026, so books don't sync by themselves. Each book is a
-text file in `data/books/`, and the file name is the page's address (`red-harvest.txt` becomes
+text file in `data/books/`, which the Write page edits for you, and the file name is the page's address (`red-harvest.txt` becomes
 `books/titles/red-harvest.html`). To add or update a book, edit its file on GitHub (the web editor or the
 GitHub mobile app work) and commit: the site rebuilds in a minute or two. If a file has a mistake, the build
 stops and GitHub emails you the file name and line number.
